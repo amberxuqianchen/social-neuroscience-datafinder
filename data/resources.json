@@ -7,6 +7,7 @@
       "links": [
         { "name": "Neuroimaging Analysis Replication and Prediction Study (NARPS)", "url": "https://www.narps.info/", "blurb": "How analytic choices shape fMRI results — a lesson in reproducibility." },
         { "name": "Andy's Brain Book", "url": "https://andysbrainbook.readthedocs.io/", "blurb": "Free, hands-on tutorials for FSL, AFNI, SPM, and fMRI analysis." },
+        { "name": "Elements of fMRI Analysis — Interactive Tutorials", "url": "https://torwager.github.io/elements-of-fmri-tutorials/", "blurb": "Wager & Lindquist's book companion: 42 chapters of runnable MATLAB and Python examples, thought questions, and quizzes." },
         { "name": "Neuromatch Academy — Computational Neuroscience", "url": "https://compneuro.neuromatch.io/", "blurb": "Open curriculum covering modelling, statistics, and neural data analysis." },
         { "name": "Naturalistic Data Analysis", "url": "https://naturalistic-data.org/", "blurb": "A community resource for analyzing movie- and narrative-based neuroimaging data." }
       ]
