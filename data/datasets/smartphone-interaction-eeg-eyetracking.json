@@ -1,0 +1,30 @@
+{
+  "id": "smartphone-interaction-eeg-eyetracking",
+  "name": "Multimodal EEG, Eye-Tracking, and Physiological Signals During Naturalistic Smartphone Interactions",
+  "shortName": "Smartphone EEG-ET",
+  "description": "Simultaneous 64-channel EEG, wearable eye-tracking, photoplethysmography (PPG), and galvanic skin response (GSR) from 23 adults recorded while they used their own most frequently used smartphone app (mostly mobile games or short-form video) for 10 minutes, followed by a 5-minute passive nature-video baseline. Questionnaires on smartphone-related traits (Smartphone Addiction Scale, Mobile Phone Problematic Use Scale) are included. Signals are TTL-synchronized and organized in BIDS, supporting work on the neural, ocular, and autonomic correlates of everyday digital media use.",
+  "modality": ["EEG", "Eye Tracking", "Psychophysiology", "Behavioral"],
+  "topics": ["Cognition", "Public Health"],
+  "paradigm": ["Naturalistic"],
+  "sampleSize": 23,
+  "species": "Human",
+  "longitudinal": false,
+  "openAccess": true,
+  "accessType": "open",
+  "socialNetworkData": false,
+  "url": "https://doi.org/10.1038/s41597-026-08615-z",
+  "downloadUrl": "https://openneuro.org/datasets/ds007537",
+  "repository": "OpenNeuro (ds007537)",
+  "citation": "Mishra P, Gandhi TK, Gandhi SR (2026). A multimodal dataset of EEG, eye-tracking, and physiological signals during naturalistic smartphone interactions. Scientific Data.",
+  "doi": "10.1038/s41597-026-08615-z",
+  "year": 2026,
+  "publications": [
+    {
+      "title": "A multimodal dataset of EEG, eye-tracking, and physiological signals during naturalistic smartphone interactions (preprint)",
+      "url": "https://doi.org/10.64898/2026.04.21.719334",
+      "year": 2026
+    }
+  ],
+  "tags": ["smartphone use", "digital media", "short-form video", "mobile gaming", "problematic smartphone use", "PPG", "GSR", "BIDS"],
+  "featured": false
+}
