@@ -1,9 +1,8 @@
-# Part 1 (behavioral demo) -- enough to start immediately
-numpy>=1.24
-scipy>=1.10
-pandas>=2.0
-matplotlib>=3.8
-
-# Part 2/3 (real OpenNeuro events + optional fMRI GLM)
-nilearn>=0.10
-openneuro-py>=2024.1
+numpy>=1.26,<3
+scipy>=1.11,<2
+pandas>=2.2,<4
+matplotlib>=3.8,<4
+nilearn>=0.13.1,<0.15
+statsmodels>=0.14.6,<0.16
+patsy>=1.0.1,<2
+jupyterlab>=4,<5

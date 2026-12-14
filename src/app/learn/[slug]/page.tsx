@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import ColabLink from "@/components/ColabLink";
 import { notFound } from "next/navigation";
 import { readFile } from "fs/promises";
 import path from "path";
@@ -62,11 +63,16 @@ function normalizeHref(href: string, tutorial: Tutorial) {
     return "/";
   }
 
+  const tutorialMatch = href.match(/^\.\.\/([^/]+)\/?$/);
+  if (tutorial.slug === "social-reward-aging" && tutorialMatch && TUTORIALS.some((item) => item.slug === tutorialMatch[1])) {
+    return `/learn/${tutorialMatch[1]}`;
+  }
+
   if (href === tutorial.notebook || href.endsWith(".ipynb")) {
     return getSourceUrl(tutorial, href);
   }
 
-  if (href.startsWith("code/")) {
+  if (href.startsWith("code/") || (tutorial.slug === "social-reward-aging" && href.startsWith("data/"))) {
     return getSourceUrl(tutorial, href);
   }
 
@@ -120,7 +126,7 @@ function renderInline(text: string, tutorial: Tutorial): ReactNode[] {
             rel={external ? "noreferrer noopener" : undefined}
             className="font-medium text-brand hover:underline"
           >
-            {linkMatch[1]}
+            {tutorial.slug === "social-reward-aging" ? linkMatch[1].replace(/^`|`$/g, "") : linkMatch[1]}
           </a>,
         );
       }
@@ -283,6 +289,25 @@ function renderMarkdown(markdown: string, tutorial: Tutorial) {
     if (trimmed.startsWith("![")) {
       const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
 
+      if (imageMatch && tutorial.slug === "social-reward-aging" && imageMatch[2].startsWith("results/")) {
+        const [, alt, src] = imageMatch;
+        blocks.push(
+          <figure key={key} className="space-y-2">
+            <Image
+              src={`/tutorials/${tutorial.dir}/${path.basename(src)}`}
+              alt={alt}
+              width={1440}
+              height={720}
+              className="mx-auto h-auto w-full max-w-[900px] rounded-lg border border-border bg-white"
+              sizes="(min-width: 1024px) 900px, 100vw"
+            />
+            {alt && <figcaption className="text-xs text-muted">{alt}</figcaption>}
+          </figure>,
+        );
+        i += 1;
+        continue;
+      }
+
       if (imageMatch) {
         blocks.push(
           <div key={key} id="result-files" className="rounded-lg border border-border bg-surface-2 p-4 text-sm text-muted">
@@ -409,14 +434,18 @@ export default async function TutorialPage({ params }: PageProps) {
             >
               Start reading
             </a>
-            <a
-              href={getSourceUrl(tutorial, tutorial.notebook)}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-surface-2"
-            >
-              Open notebook
-            </a>
+            {tutorial.colabUrl ? (
+              <ColabLink href={tutorial.colabUrl} />
+            ) : (
+              <a
+                href={getSourceUrl(tutorial, tutorial.notebook)}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-surface-2"
+              >
+                Open notebook
+              </a>
+            )}
             <a
               href="#code-files"
               className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-surface-2"
@@ -442,7 +471,14 @@ export default async function TutorialPage({ params }: PageProps) {
         <div id="notebook" className="scroll-mt-20 rounded-xl border border-border bg-surface p-5">
           <h2 className="text-lg font-semibold tracking-tight">Notebook</h2>
           <p className="mt-2 text-sm text-muted">
-            The runnable notebook is included in the repository and can be viewed on GitHub.
+            {tutorial.colabUrl ? (
+              <>
+                Open in Colab and choose <strong>Runtime → Run all</strong>. The notebook includes
+                the data and shows a reference map unless you supply the optional 138 MB scan.
+              </>
+            ) : (
+              "The runnable notebook is included in the repository and can be viewed on GitHub."
+            )}
           </p>
           <a
             href={getSourceUrl(tutorial, tutorial.notebook)}

@@ -7,7 +7,7 @@ export interface TutorialStep {
 export interface TutorialFile {
   label: string;
   path: string;
-  kind: "Notebook" | "Python" | "Requirements" | "Result";
+  kind: "Notebook" | "Python" | "Requirements" | "Result" | "Data";
 }
 
 export interface Tutorial {
@@ -26,6 +26,7 @@ export interface Tutorial {
   /** Path under tutorials/ in the repo. */
   dir: string;
   notebook: string;
+  colabUrl?: string;
   files: TutorialFile[];
 }
 
@@ -138,37 +139,38 @@ export const TUTORIALS: Tutorial[] = [
     slug: "social-reward-aging",
     title: "Social Reward and Trust Across Adulthood",
     blurb:
-      "Use a lifespan social-neuroscience question — do younger and older adults respond differently to friends, strangers, and computer partners? — to learn age-group comparisons, partner effects, and one first-level friend-versus-stranger fMRI GLM.",
+      "Real trust-game choices from 110 adults aged 21 to 80. Check the events table, measure how much more people invest in a friend than in a stranger or a computer, test whether that changes with age, and turn the same trials into an fMRI design matrix.",
     level: "Beginner",
-    time: "~2–4 hours",
-    tags: ["Aging", "Trust game", "Social reward", "fMRI GLM"],
+    time: "60–90 minutes",
+    tags: ["Bundled data", "Trust game", "Aging", "Behavior → brain"],
     image: "/tutorials/social-reward-trust-aging.png",
     imageAlt:
-      "Two-panel tutorial figure showing simulated trust-game behavior by partner type for younger and older adults, plus model estimates for partner and age-by-partner effects.",
+      "Left: each participant's probability of choosing the higher investment with a computer, stranger and friend, with group means and 95% confidence intervals. Right: each participant's friend-minus-stranger effect against age, with a flat regression line.",
     caption:
-      "Runnable teaching demo: younger and older adults make trust-game decisions with computer, stranger, and friend partners. The real-data workflow applies the same structure to OpenNeuro ds005123, with an optional friend > stranger GLM.",
+      "OpenNeuro ds005123, n = 110. Participants chose the higher investment far more often with friends than with strangers or computers (left), and the friend effect showed little association with age in this sample (right, r = −0.03).",
     learn: [
-      "How to turn lifespan aging into a social-neuroscience question",
-      "Quantifying partner effects in trust-game behavior: friend, stranger, and computer",
-      "Testing age-group-by-partner interactions with a transparent linear model",
-      "Mapping BIDS event files into social regressors for nilearn",
-      "Running one first-level fMRI GLM for a friend > stranger contrast",
+      "How to inspect a BIDS events table and write down an exclusion rule before modeling",
+      "Why the probability of choosing the higher investment is a better outcome than dollars invested",
+      "How to test a within-person effect at the level of participants, not trials",
+      "How to treat age as continuous and say what a null result can rule out",
+      "How to check the result with a trial-level GEE model",
+      "How partner-labeled events become a first-level design matrix and a friend > stranger contrast",
     ],
     steps: [
       {
         n: 1,
-        title: "Build the behavioral model",
-        body: "Run a no-download trust-game demo, plot age group by partner type, and estimate partner plus age-by-partner effects with numpy, pandas, and scipy.",
+        title: "Look before you model",
+        body: "Count participants, files, rows and response codes. Find the empty file, the missing responses and the two files that hold two runs.",
       },
       {
         n: 2,
-        title: "Apply it to OpenNeuro ds005123",
-        body: "Download the social reward events, infer partner labels, summarize younger and older adults' trust behavior, and reuse the same model on real task files.",
+        title: "Partner and age effects",
+        body: "Compare friend, stranger and computer within people, relate the friend effect to age, and confirm with a trial-level model.",
       },
       {
         n: 3,
-        title: "Run one social GLM",
-        body: "Use BIDS events as regressors in nilearn and compute a simple friend > stranger contrast for one trust-task run.",
+        title: "Bridge to fMRI",
+        body: "Build one participant's design matrix and the friend > stranger contrast. Optionally fit the GLM on one raw run.",
       },
     ],
     datasets: [
@@ -178,10 +180,12 @@ export const TUTORIALS: Tutorial[] = [
     ],
     dir: "social-reward-aging",
     notebook: "social_reward_tutorial.ipynb",
+    colabUrl: "https://colab.research.google.com/github/amberxuqianchen/social-neuroscience-datafinder/blob/main/tutorials/social-reward-aging/social_reward_tutorial.ipynb",
     files: [
       { label: "Notebook", path: "social_reward_tutorial.ipynb", kind: "Notebook" },
+      { label: "Bundled data and provenance", path: "data/README.md", kind: "Data" },
+      { label: "Data preparation and GLM script", path: "code/social_reward_trust.py", kind: "Python" },
       { label: "Setup requirements", path: "requirements.txt", kind: "Requirements" },
-      { label: "Social reward and trust workflow", path: "code/social_reward_trust.py", kind: "Python" },
     ],
   },
 ];

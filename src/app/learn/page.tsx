@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import ColabLink from "@/components/ColabLink";
 import { TUTORIALS, type Tutorial } from "@/lib/tutorials";
 
 export const metadata: Metadata = {
@@ -46,12 +47,16 @@ function TutorialCard({ t, reverse }: { t: Tutorial; reverse: boolean }) {
             >
               Read the tutorial →
             </Link>
-            <Link
-              href={`/learn/${t.slug}#notebook`}
-              className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium hover:bg-surface-2"
-            >
-              Notebook file
-            </Link>
+            {t.colabUrl ? (
+              <ColabLink href={t.colabUrl} />
+            ) : (
+              <Link
+                href={`/learn/${t.slug}#notebook`}
+                className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium hover:bg-surface-2"
+              >
+                Notebook file
+              </Link>
+            )}
             <Link
               href={`/learn/${t.slug}#code-files`}
               className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium hover:bg-surface-2"

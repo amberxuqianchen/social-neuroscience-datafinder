@@ -1,219 +1,145 @@
-# Hands-on: Social Reward and Trust Across Adulthood
+# Social Reward and Trust Across Adulthood
 
-**A short tutorial for lifespan social neuroscience.** You will ask whether
-younger and older adults respond differently to social partners in economic
-games: friends, strangers, and computer partners. The tutorial starts with a
-runnable teaching demo, then shows how to apply the same workflow to the
-OpenNeuro social reward dataset, including one optional first-level fMRI GLM.
+Do people trust a friend more than a stranger or a computer, and does that change from age 21 to 80? Tutorial 1 of 3.
 
-> **Time:** ~2 hours for the behavioral workflow; ~3-4 hours if you download
-> imaging data and run the GLM. **Coding level:** beginner/intermediate Python.
+| At a glance | |
+| --- | --- |
+| **Level** | Beginner (basic Python) |
+| **Time** | 60 to 90 minutes |
+| **Data** | OpenNeuro ds005123, CC0; derived table bundled, runs offline |
+| **Runnable notebook** | [`social_reward_tutorial.ipynb`](social_reward_tutorial.ipynb) |
+| **Optional extra** | One 138 MB imaging file, for the GLM in Section 8 |
 
----
+## What you will learn
 
-## What you'll learn
+1. Check a BIDS `events.tsv` table for usable rows before modeling
+2. Choose an outcome that matches the task design
+3. Test a within-person effect per participant, not per trial
+4. Treat age as continuous; say what a null result rules out
+5. Confirm with a trial-level model for repeated measures (GEE)
+6. Build an fMRI design matrix and a *friend > stranger* contrast from the same events
 
-1. How to frame aging as a social-neuroscience question rather than only a
-   cognitive-decline question.
-2. How to quantify a **partner effect** in trust-game behavior: friend,
-   stranger, and computer.
-3. How to test an age-group-by-partner interaction with a transparent linear
-   model.
-4. How BIDS events become regressors in a first-level fMRI GLM.
-5. How to build one social contrast: **friend > stranger** during trust
-   decisions.
+## Quick start
 
-Runnable code is in [`code/`](code/):
+[Open in Colab](https://colab.research.google.com/github/amberxuqianchen/social-neuroscience-datafinder/blob/main/tutorials/social-reward-aging/social_reward_tutorial.ipynb) and choose **Runtime → Run all**. The notebook installs the analysis packages in Colab and includes the data. Section 8 displays a reference map unless you supply the optional scan.
 
-| File | What it does | Needs |
-| --- | --- | --- |
-| [`code/social_reward_trust.py`](code/social_reward_trust.py) | Simulated teaching demo, real-event summaries, and optional first-level GLM | numpy, pandas, scipy, matplotlib; + nilearn for GLM |
-
----
-
-## Dataset
-
-The main dataset is
-[Social Reward Processing & Decision Making Across the Lifespan](../../data/datasets/social-reward-decision-making.json)
-([OpenNeuro ds005123](https://openneuro.org/datasets/ds005123)).
-It includes 114 adults ages 21-80 completing social and nonsocial reward tasks
-in the scanner. The trust task is especially tutorial-friendly because partner
-type is explicit: **friend**, **stranger**, and **computer**.
-
-For broader aging context, compare it with
-[HCP-Aging / AABC](../../data/datasets/hcp-aging-aabc.json), a large registered-
-access lifespan connectome resource for healthy brain aging.
-
----
-
-## Setup
-
-From the repository root:
+To run locally from the repository root, use
 
 ```bash
-python3 -m venv venv && source venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r tutorials/social-reward-aging/requirements.txt
+jupyter lab tutorials/social-reward-aging/social_reward_tutorial.ipynb
 ```
 
-Part 1 runs with no downloads.
+Choose **Run All Cells** in JupyterLab. The notebook can also run on its own in a Python environment with these packages.
 
-```bash
-python tutorials/social-reward-aging/code/social_reward_trust.py
-```
+## The task
 
-Expected output:
+- Economic trust game, played in the scanner as the investor (Smith et al., 2024)
+- Each trial: pick one of two investments from an 8-dollar endowment (e.g., 2 or 8 dollars)
+- The investment is tripled and given to the partner
+- The partner then splits it evenly or keeps it all
 
-```text
-Simulated trust-game demo (50 participants, 3 partner types)
-Mean amount shared by group and partner:
-...
-Saved .../results/social_reward_trust_demo.png
-```
+| Partner | Who it was |
+| --- | --- |
+| friend | the participant's study partner, a real friend |
+| stranger | an age- and gender-matched confederate |
+| computer | a computer, the non-social control |
 
-![Simulated trust-game age-by-partner pattern](results/social_reward_trust_demo.png)
+## 1. Look before you model
 
-The demo is simulated on purpose: it lets you understand the model and plot
-before waiting for a neuroimaging download. The real-data workflow below uses
-the same column-normalization and model code when OpenNeuro files are present.
+- 114 participants in the release
+- 3 have no trust-task file; 1 has an empty file → 110 people, 4,587 choice rows
+- 42 rows: no response or an unreadable code
+- 2 files each hold two runs (about 84 choices; onsets restart)
+- Keep a choice only with a response, an onset and an amount matching the chosen option → 4,545 choices
+- Average within each person before comparing people, so two-run files get no extra weight
 
----
+## 2. An outcome that matches the design
 
-## Part 1 — Behavioral question
+- Options change from trial to trial → outcome is **P(choose the higher investment)**, not dollars
+- Offers are balanced across partners
+- Stakes still change choices strongly → the trial-level model includes the offer
 
-The trust task asks participants to make decisions involving different partners.
-A social reward question can be stated compactly:
+![P(choose the higher investment) by offer and partner](results/trust_offer_effects.png)
 
-> Do people share or invest more with friends than with strangers or computers,
-> and does that partner effect differ between younger and older adults?
+## 3. Results
 
-In the teaching demo, each participant has repeated trials for three partners.
-We fit a linear model:
+- Higher investment chosen on 80% of friend trials, 52% stranger, 46% computer
+- Friend vs. stranger: +28 percentage points (95% CI 22 to 33; Cohen's dz = 0.93)
+- Stranger vs. computer: +6 points (dz = 0.26)
+- Closeness, not just a human partner, drives most of the effect
+- No age trend in the friend effect: r = −0.03 (p = 0.77); −0.005 per decade (95% CI −0.038 to +0.028)
+- 80% power to detect |r| ≥ 0.26 → a moderate age effect is unlikely; a small one is not ruled out
+- Trial-level GEE, controlling for the offer, agrees: friend vs. stranger odds ratio 3.9 (95% CI 2.9 to 5.3); age-by-partner terms near 1
 
-```text
-amount_shared ~ age_group + partner + age_group:partner
-```
+![Investment by partner, and the friend effect across age](results/trust_partner_and_age.png)
 
-The interaction terms are the lifespan-social-neuroscience part. They test
-whether the social context effect differs between age groups.
+- This null is behavioral only
+- An earlier study found older adults' *brain responses to reciprocated trust* from friends were blunted (Fareri et al., 2022), a different measure
 
----
+## 4. From behavior to brain
 
-## Part 2 — Real OpenNeuro events
+- The same events become fMRI regressors
+- Example: one run from sub-10369 (TR 1.615 s, 280 volumes)
+- Separate regressors for friend, stranger and computer choices
+- Outcome screens and missed trials get their own regressors, so they don't leak into the baseline
+- *Friend > stranger* contrast: +1 on friend, −1 on stranger
 
-Download the dataset or a subset from OpenNeuro. Event files are small, while
-raw multi-echo imaging files are much larger.
+![Design matrix and HRF-convolved choice regressors for sub-10369](results/sub-10369_design_matrix.png)
+
+## 5. Optional: one first-level GLM
+
+- Data: one raw run (first echo of a multi-echo scan; no motion or distortion correction; native space)
+- *All choices > baseline*: strong responses survive FDR correction (peak |z| = 9.6) → timing and model are right
+- *Friend > stranger*: no voxel survives correction (peak |z| = 4.6) → expected with 14 trials per partner in one person
+- Published analyses pool many participants in a second-level model
+
+![All choices > baseline and friend > stranger for sub-10369](results/sub-10369_glm_maps.png)
+
+To fit the model yourself, download the run into `ds005123/` at the repository root or in the notebook's working directory. The command also includes the sidecar and events for the command-line script.
 
 ```bash
 pip install openneuro-py
-python3 -m openneuro download --dataset ds005123 --target-dir ds005123
+openneuro-py download --dataset ds005123 --target-dir ds005123 \
+  --include sub-10369/func/sub-10369_task-trust_run-1_echo-1_part-mag_bold.nii.gz \
+  --include sub-10369/func/sub-10369_task-trust_run-1_echo-1_part-mag_bold.json \
+  --include sub-10369/func/sub-10369_task-trust_run-1_events.tsv
 ```
 
-For a small local smoke test, you can download only metadata, two event files,
-and one raw trust-task BOLD run:
+- Flip angle: first 47 participants scanned at 20°, the rest at 50° (better signal)
+- Sub-10369 is in the 20° group; a group analysis should model this
 
-```bash
-python3 -m openneuro download --dataset ds005123 --target-dir ds005123 \
-  --include CHANGES --include README \
-  --include dataset_description.json --include participants.tsv --include participants.json \
-  --include 'sub-10317/func/sub-10317_task-trust_run-1_events.*' \
-  --include 'sub-10369/func/sub-10369_task-trust_run-1_events.*' \
-  --include 'sub-10369/func/sub-10369_task-trust_run-1_echo-1_part-mag_bold.*'
-```
+## Exercises
 
-Then run the real-event summary:
+1. Use dollars invested as the outcome. Why could it mislead if offers were not balanced?
+2. Are people faster to invest in friends? Use the `rt` column.
+3. Add a partner-by-offer interaction to the GEE. Is the friend effect the same at small and large stakes?
+4. Split the sample at 60 and compare groups. What did the split cost?
+5. Set GLM smoothing to 0 and 10 mm and compare the maps.
 
-```bash
-SOCIAL_REWARD_DIR=ds005123 python tutorials/social-reward-aging/code/social_reward_trust.py --real
-```
+## Files
 
-The script searches for trust-task `events.tsv` files, infers partner labels from
-columns such as `partner`, `condition`, or `trial_type`, and looks for a numeric
-choice/investment column such as `trust_value`. BIDS event files differ across
-studies, so if the script cannot infer the relevant columns it prints the
-discovered columns and you can map them explicitly in the code.
+| File | Role |
+| --- | --- |
+| [`social_reward_tutorial.ipynb`](social_reward_tutorial.ipynb) | The tutorial, with outputs |
+| [`data/`](data/README.md) | Bundled tables derived from ds005123, with provenance |
+| [`code/social_reward_trust.py`](code/social_reward_trust.py) | `prepare` rebuilds tables in `results/prepared/` using all trust-task events from ds005123 v1.1.3. `glm` fits the first-level model. |
+| [`code/bundle_notebook.py`](code/bundle_notebook.py) | Maintainers can run this script after changing the tables, reference map or requirements to refresh the notebook's setup cell. |
+| [`requirements.txt`](requirements.txt) | Python dependencies |
 
----
+## How to cite
 
-## Part 3 — One first-level GLM
-
-The GLM asks where one participant's brain response is stronger for trust
-decisions involving a friend than a stranger.
-
-```bash
-SOCIAL_REWARD_DIR=ds005123 python tutorials/social-reward-aging/code/social_reward_trust.py --glm --subject sub-10369
-```
-
-The script:
-
-1. Finds a trust-task event file and either a preprocessed BOLD run or a raw
-   single-echo magnitude BOLD run.
-2. Converts partner labels into BIDS `trial_type` regressors:
-   `friend`, `stranger`, and `computer`.
-3. Fits a first-level GLM with nilearn.
-4. Saves a `friend_minus_stranger` z-map and PNG figure.
-
-The contrast is deliberately simple:
-
-```text
-friend - stranger
-```
-
-For a real paper, you would preprocess the raw multi-echo data carefully, repeat
-this across all usable runs and participants, then run a second-level model
-testing group and age effects. Here the goal is to show how social task
-structure enters a reproducible neuroimaging model.
-
----
-
-## Caveats
-
-- Age-group differences in social reward are subtle and task-dependent. Treat
-  the teaching demo as a scaffold, not a scientific result.
-- A single-subject GLM is a tutorial artifact. Do not interpret it as evidence
-  for age effects.
-- Registered-access aging resources such as HCP-Aging/AABC are excellent for
-  lifespan neuroscience, but they are less directly social than this economic-
-  games dataset.
-
----
-
-## Where to go next
-
-- Add subject-level random effects or mixed models.
-- Replace `amount_shared` with reaction time, acceptance, or model-derived
-  utility if those columns are available in the real events.
-- Run the `friend > stranger` GLM for all subjects, then compare younger and
-  older groups at the second level.
-- Pair this with social-network aging data such as NSHAP for a behavioral
-  tutorial on social connectedness and health.
-
----
-
-## Putting it together
-
-You framed aging as a *social* question, quantified a partner effect with a
-transparent linear model, tested whether that effect shifts across the lifespan,
-and saw how the same task structure (`friend`, `stranger`, `computer`) becomes
-regressors in a first-level fMRI GLM. That arc — a behavioral model first, then
-the same structure in the brain — is the connective tissue across all three
-tutorials in this series.
-
----
+- Data: Smith et al. (2024) and the dataset DOI, [10.18112/openneuro.ds005123.v1.1.3](https://doi.org/10.18112/openneuro.ds005123.v1.1.3)
+- Tutorial: the Social Neuroscience DataFinder
 
 ## References
 
-- Smith DV, Sharp CJ, Dachs A, et al. (2024). *Social Reward and Nonsocial Reward
-  Processing Across the Adult Lifespan: An Interim Multi-echo fMRI and Diffusion
-  Dataset.* Data in Brief, 110810. <https://openneuro.org/datasets/ds005123>
-- Berg J, Dickhaut J, McCabe K (1995). *Trust, Reciprocity, and Social History.*
-  Games and Economic Behavior, 10(1), 122–142.
-- Fareri DS, Delgado MR (2014). *Social rewards and social networks in the human
-  brain.* The Neuroscientist, 20(4), 387–402.
-- Mather M (2016). *The affective neuroscience of aging.* Annual Review of
-  Psychology, 67, 213–238.
-- nilearn — *Machine learning for neuroimaging in Python.* <https://nilearn.github.io/>
+* Smith, D. V., Sharp, C. J., Dachs, A., et al. (2024). Social reward and nonsocial reward processing across the adult lifespan: An interim multi-echo fMRI and diffusion dataset. *Data in Brief*, 56, 110810. [doi:10.1016/j.dib.2024.110810](https://doi.org/10.1016/j.dib.2024.110810)
+* Fareri, D. S., Hackett, K., Tepfer, L. J., et al. (2022). Age-related differences in ventral striatal and default mode network function during reciprocated trust. *NeuroImage*, 256, 119267. [doi:10.1016/j.neuroimage.2022.119267](https://doi.org/10.1016/j.neuroimage.2022.119267)
+* Liang, K.-Y., & Zeger, S. L. (1986). Longitudinal data analysis using generalized linear models. *Biometrika*, 73(1), 13–22. [doi:10.1093/biomet/73.1.13](https://doi.org/10.1093/biomet/73.1.13)
+* Abraham, A., Pedregosa, F., Eickenberg, M., et al. (2014). Machine learning for neuroimaging with scikit-learn. *Frontiers in Neuroinformatics*, 8, 14. [doi:10.3389/fninf.2014.00014](https://doi.org/10.3389/fninf.2014.00014)
 
----
+**Series:** Social Reward and Trust → [Inter-Subject Correlation](../naturalistic-isc/) → [Value-Based Modeling](../harm-aversion-fmri/)
 
-*Part of [Social Neuroscience DataFinder](../../). Found an error or have an
-improvement? Contributions welcome.*
+Part of the [Social Neuroscience DataFinder](../../). Related datasets: [Social Reward Across the Lifespan](../../data/datasets/social-reward-decision-making.json), [HCP-Aging](../../data/datasets/hcp-aging-aabc.json), [Cam-CAN](../../data/datasets/cam-can.json).
