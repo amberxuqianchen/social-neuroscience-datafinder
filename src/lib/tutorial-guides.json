@@ -1,0 +1,34 @@
+{
+  "social-reward-aging": [
+    {
+      "heading": "1. Look before you model",
+      "id": "valid-choices",
+      "title": "Paired observations",
+      "explanation": "For each participant, subtract their high-investment rate with strangers from their rate with friends. If they have no usable friend trials, you cannot calculate their difference, even if they answered every stranger trial.",
+      "section": 2,
+      "prompt": "Does every participant have at least one valid response for each partner?",
+      "code": "counts = pd.crosstab(\n    trials.subject, trials.partner\n)\nprint(counts.min())",
+      "check": "All three minima should be positive. A zero would flag a missing condition before you calculate paired differences."
+    },
+    {
+      "heading": "3. Results",
+      "id": "repeated-choices",
+      "title": "Repeated choices and GEE",
+      "explanation": "Choices from one person tend to resemble each other. Generalized estimating equations (GEE) group trials by participant and account for that dependence when estimating the average association between partner and choice.",
+      "section": 6,
+      "prompt": "Convert the friend coefficient from log odds to an odds ratio. Which two partners are you comparing?",
+      "code": "term = 'partner[T.friend]'\nprint(np.exp(gee.params[term]))",
+      "check": "About 3.92. At the sample’s mean age and the same offer, the odds of choosing high with a friend are about four times the odds with a stranger. The ratio refers to odds."
+    },
+    {
+      "heading": "4. From behavior to brain",
+      "id": "hemodynamic-response",
+      "title": "From events to BOLD",
+      "explanation": "The blood oxygenation signal peaks several seconds after a brief event. Convolution places a hemodynamic response function (HRF) at each event, accounts for its duration and adds the overlapping responses. The resulting curve is one column of the design matrix.",
+      "section": 7,
+      "prompt": "Plot the first minute of the friend regressor. How does its first peak line up with the first friend trial?",
+      "code": "friend = 'choice_friend'\nprint(events.loc[\n    events.trial_type == friend,\n    'onset'\n].min())\ndesign.loc[:60, friend].plot()",
+      "check": "Look for a smooth rise after the printed onset. The x-axis is in seconds. Nearby events can merge into a single broad peak."
+    }
+  ]
+}

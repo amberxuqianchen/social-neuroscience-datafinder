@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import ColabLink from "@/components/ColabLink";
+import TutorialGuide, { type GuideItem } from "@/components/TutorialGuide";
+import guides from "@/lib/tutorial-guides.json";
 import { notFound } from "next/navigation";
 import { readFile } from "fs/promises";
 import path from "path";
@@ -201,9 +203,10 @@ function renderTable(lines: string[], tutorial: Tutorial, key: string) {
   );
 }
 
-function renderMarkdown(markdown: string, tutorial: Tutorial) {
+function renderMarkdown(markdown: string, tutorial: Tutorial, items: GuideItem[] = []) {
   const lines = markdown.split(/\r?\n/);
   const blocks: ReactNode[] = [];
+  let nextItem = 0;
   let i = 0;
 
   while (i < lines.length) {
@@ -245,22 +248,25 @@ function renderMarkdown(markdown: string, tutorial: Tutorial) {
     if (headingMatch) {
       const level = headingMatch[1].length;
       const content = renderInline(headingMatch[2], tutorial);
+      const item = items[nextItem];
+      const id = item?.heading === headingMatch[2] ? item.id : undefined;
+      if (id) nextItem += 1;
 
       if (level === 2) {
         blocks.push(
-          <h2 key={key} className="pt-4 text-2xl font-bold tracking-tight">
+          <h2 id={id} key={key} className="pt-4 text-2xl font-bold tracking-tight">
             {content}
           </h2>,
         );
       } else if (level === 3) {
         blocks.push(
-          <h3 key={key} className="pt-3 text-xl font-semibold tracking-tight">
+          <h3 id={id} key={key} className="pt-3 text-xl font-semibold tracking-tight">
             {content}
           </h3>,
         );
       } else {
         blocks.push(
-          <h4 key={key} className="pt-2 text-lg font-semibold tracking-tight">
+          <h4 id={id} key={key} className="pt-2 text-lg font-semibold tracking-tight">
             {content}
           </h4>,
         );
@@ -387,6 +393,9 @@ function renderMarkdown(markdown: string, tutorial: Tutorial) {
     );
   }
 
+  if (nextItem !== items.length) {
+    throw new Error(`Missing guide heading in ${tutorial.dir}: ${items[nextItem].heading}`);
+  }
   return blocks;
 }
 
@@ -398,6 +407,7 @@ export default async function TutorialPage({ params }: PageProps) {
   }
 
   const markdown = await readTutorialMarkdown(tutorial);
+  const items = (guides as Record<string, GuideItem[]>)[tutorial.slug] ?? [];
 
   return (
     <div className="mx-auto max-w-content px-4 py-10 sm:px-6">
@@ -532,9 +542,21 @@ export default async function TutorialPage({ params }: PageProps) {
         </div>
       </section>
 
-      <article id="tutorial" className="mt-8 scroll-mt-20 rounded-xl border border-border bg-surface p-5 sm:p-7">
-        <div className="space-y-5">{renderMarkdown(markdown, tutorial)}</div>
-      </article>
+      {items.length > 0 && tutorial.colabUrl ? (
+        <div id="tutorial" className="mt-8 grid scroll-mt-20 gap-5 lg:grid-cols-[minmax(0,1fr)_350px]">
+          <TutorialGuide items={items} colab={tutorial.colabUrl} />
+          <article
+            id="tutorial-text"
+            className="min-w-0 space-y-5 rounded-xl border border-border bg-surface p-5 [overflow-wrap:anywhere] sm:p-7 lg:col-start-1 lg:row-start-1 [&_h2]:scroll-mt-28 lg:[&_h2]:scroll-mt-20"
+          >
+            {renderMarkdown(markdown, tutorial, items)}
+          </article>
+        </div>
+      ) : (
+        <article id="tutorial" className="mt-8 scroll-mt-20 rounded-xl border border-border bg-surface p-5 sm:p-7">
+          <div className="space-y-5">{renderMarkdown(markdown, tutorial)}</div>
+        </article>
+      )}
     </div>
   );
 }
