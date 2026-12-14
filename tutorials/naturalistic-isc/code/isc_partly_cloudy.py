@@ -1,137 +1,114 @@
 """
-ISC on a REAL, ready-to-run movie dataset: "Partly Cloudy" (Richardson et al.)
-==============================================================================
+Rebuild the Partly Cloudy parcel time series used by the ISC tutorial.
 
-The Grand Budapest Hotel data (ds003017) ships *raw* only, so running ISC on it
-means preprocessing it yourself with fMRIPrep first. To keep this tutorial
-runnable end-to-end on REAL data, we use a movie dataset that nilearn can fetch
-already preprocessed: the **"Partly Cloudy"** Pixar short from Richardson et al.
-(2018), watched by children and adults. It is the canonical theory-of-mind movie
--- dense with characters, emotions, and false-belief moments -- so it is ideal
-for seeing the *social brain* synchronize.
+The notebook (../isc_tutorial.ipynb) reads ../data/partly_cloudy_schaefer400.npz,
+so it runs with no download. This script recreates that file, or a bigger one,
+from the preprocessed movie-watching fMRI that nilearn fetches from OSF
+(Richardson et al., 2018; OpenNeuro ds000228). Each run is reduced to 400
+Schaefer parcels (7-network order), detrended, cleaned with the dataset's
+reduced confounds and z-scored over time.
 
-We reuse the exact `leave_one_out_isc` from `isc_demo.py`; only the data change.
+Usage (from the repository root; downloads one preprocessed run per participant from OSF):
 
-Run:
+    python tutorials/naturalistic-isc/code/isc_partly_cloudy.py --n-subjects 13
+    python tutorials/naturalistic-isc/code/isc_partly_cloudy.py --n-subjects 33 --age-group adult \
+        --out tutorials/naturalistic-isc/data/partly_cloudy_adults.npz
 
-    python tutorials/naturalistic-isc/code/isc_partly_cloudy.py
-
-Needs: nilearn (+ numpy, scipy, matplotlib). No manual download or login.
+The bundled file holds the 13 participants that
+fetch_development_fmri(n_subjects=13) returns: 10 children aged 3 to 4 and
+3 adults. Data: Richardson, Lisandrelli, Riobueno-Naylor & Saxe (2018),
+Nature Communications 9:1027, doi:10.1038/s41467-018-03399-2; dataset licence PDDL.
 """
 
 from __future__ import annotations
 
-import os
+import argparse
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
-from isc_demo import leave_one_out_isc, fisher_mean
-
-N_SUBJECTS = int(os.environ.get("ISC_N", "30"))
-N_REGIONS = 400
-RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"
-
-
-def fetch_movie(requested):
-    """Fetch the movie data, tolerating OSF hiccups.
-
-    nilearn pulls these files from OSF, which occasionally rate-limits with a 403.
-    We retry, and if a specific subject's file keeps failing we fall back to fewer
-    subjects (already-downloaded subjects stay cached, so this is cheap).
-    """
-    import time
-
-    from nilearn.datasets import fetch_development_fmri
-
-    for n in [requested, 25, 20, 15, 13, 10, 8]:
-        if n > requested:
-            continue
-        try:
-            return fetch_development_fmri(n_subjects=n), n
-        except Exception as exc:  # transient OSF error or a flaky file
-            print(f"  fetch of {n} subjects failed ({exc}); trying fewer ...", flush=True)
-            time.sleep(2)
-    raise RuntimeError("Could not fetch Partly Cloudy data from OSF — try again later.")
+TUTORIAL_DIR = Path(__file__).resolve().parents[1]
+DEFAULT_OUT = TUTORIAL_DIR / "data" / "partly_cloudy_schaefer400.npz"
+TR_SECONDS = 2.0
+N_PARCELS = 400
 
 
-def main():
+def schaefer_labels(n_parcels: int = N_PARCELS) -> list[str]:
+    """Parcel names in label-value order (1..n), without the background entry."""
     from nilearn.datasets import fetch_atlas_schaefer_2018
-    from nilearn.maskers import NiftiLabelsMasker
 
-    print(f"Fetching up to {N_SUBJECTS} subjects of 'Partly Cloudy' movie fMRI ...", flush=True)
-    data, n_used = fetch_movie(N_SUBJECTS)
-    print(f"Using {n_used} subjects.", flush=True)
+    atlas = fetch_atlas_schaefer_2018(n_rois=n_parcels, yeo_networks=7, resolution_mm=2, verbose=0)
+    labels = [lab.decode() if isinstance(lab, bytes) else str(lab) for lab in atlas.labels]
+    labels = [lab for lab in labels if lab.lower() != "background"]
+    if len(labels) != n_parcels:
+        raise ValueError(f"Expected {n_parcels} parcel labels, got {len(labels)}")
+    return labels
 
-    atlas = fetch_atlas_schaefer_2018(n_rois=N_REGIONS, yeo_networks=7)
-    masker = NiftiLabelsMasker(
-        labels_img=atlas.maps,
-        standardize="zscore_sample",
-        detrend=True,
-        memory="nilearn_cache",
-        verbose=0,
+
+def save_bundle(path: Path, timeseries: np.ndarray, subjects, ages, groups, sexes, labels) -> None:
+    """Write the compact file the notebook reads.
+
+    timeseries: array (participants, timepoints, parcels).
+    """
+    timeseries = np.asarray(timeseries, dtype=np.float32)
+    if timeseries.ndim != 3 or timeseries.shape[2] != len(labels):
+        raise ValueError(f"timeseries must be (participants, time, {len(labels)} parcels); got {timeseries.shape}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        path,
+        timeseries=timeseries,
+        subjects=np.asarray(subjects, dtype=str),
+        age=np.asarray(ages, dtype=float),
+        group=np.asarray(groups, dtype=str),
+        sex=np.asarray(sexes, dtype=str),
+        labels=np.asarray(labels, dtype=str),
+        tr=np.float32(TR_SECONDS),
     )
 
-    # One region-by-time matrix per subject, with confounds regressed out.
-    series = []
-    for i, (func, conf) in enumerate(zip(data.func, data.confounds)):
-        ts = masker.fit_transform(func, confounds=conf)   # (timepoints, regions)
-        series.append(ts.T)                                # (regions, timepoints)
-        print(f"  extracted subject {i + 1}/{len(data.func)}", flush=True)
 
-    # All subjects saw the same movie; trim to the shortest run to align lengths.
-    min_t = min(s.shape[1] for s in series)
-    stacked = np.stack([s[:, :min_t] for s in series], axis=1)  # (regions, subjects, T)
-    print(f"\nstacked shape (regions, subjects, timepoints) = {stacked.shape}", flush=True)
+def _phenotypes(data, subjects) -> pd.DataFrame:
+    """Phenotype rows matched to the fetched runs by participant id.
 
-    # ISC per region (leave-one-out, averaged across subjects in Fisher-z space).
-    isc = np.array([fisher_mean(leave_one_out_isc(stacked[r])) for r in range(stacked.shape[0])])
+    nilearn returns a DataFrame (new versions) or a record array (old ones).
+    """
+    pheno = data.phenotypic
+    pheno = pheno if isinstance(pheno, pd.DataFrame) else pd.DataFrame.from_records(pheno)
+    for col in pheno.columns:
+        pheno[col] = pheno[col].map(lambda v: v.decode() if isinstance(v, bytes) else v)
+    return pheno.set_index("participant_id").loc[list(subjects)].reset_index()
 
-    try:
-        labels = [l.decode() if isinstance(l, bytes) else str(l) for l in atlas.labels]
-    except Exception:
-        labels = ["region_%d" % i for i in range(len(isc))]
 
-    order = np.argsort(isc)[::-1]
-    print("\nISC summary: mean=%.3f, max=%.3f" % (isc.mean(), isc.max()))
-    print("Top 12 regions by inter-subject correlation:")
-    for r in order[:12]:
-        print("  ISC=%.3f  %s" % (isc[r], labels[r] if r < len(labels) else "region_%d" % r))
+def extract(n_subjects: int, age_group: str):
+    from nilearn.datasets import fetch_atlas_schaefer_2018, fetch_development_fmri
+    from nilearn.maskers import NiftiLabelsMasker
 
-    # Paint ISC onto the atlas and save a brain map + a top-regions bar chart.
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from nilearn import image, plotting
+    data = fetch_development_fmri(n_subjects=n_subjects, age_group=age_group)
+    atlas = fetch_atlas_schaefer_2018(n_rois=N_PARCELS, yeo_networks=7, resolution_mm=1)
+    masker = NiftiLabelsMasker(labels_img=atlas.maps, detrend=True, standardize="zscore_sample")
 
-    atlas_data = image.get_data(atlas.maps)
-    out = np.zeros(atlas_data.shape, dtype=float)
-    for idx in range(1, len(isc) + 1):
-        out[atlas_data == idx] = isc[idx - 1]
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    isc_img = image.new_img_like(atlas.maps, out)
-    nii_out = RESULTS_DIR / "partly_cloudy_isc_map.nii.gz"
-    map_out = RESULTS_DIR / "partly_cloudy_isc_map.png"
-    top_out = RESULTS_DIR / "partly_cloudy_isc_top_regions.png"
-    isc_img.to_filename(nii_out)
+    series, subjects = [], []
+    for func, confounds in zip(data.func, data.confounds):
+        ts = masker.fit_transform(func, confounds=confounds)
+        if ts.shape[1] != N_PARCELS:
+            raise ValueError(f"{Path(func).name}: got {ts.shape[1]} parcels; a parcel may lie outside the brain mask")
+        series.append(ts)
+        subjects.append(Path(func).name.split("_")[0])
+    pheno = _phenotypes(data, subjects)
+    return (np.stack(series), subjects, pheno["Age"].to_numpy(float),
+            pheno["Child_Adult"].astype(str).to_numpy(), pheno["Gender"].astype(str).to_numpy())
 
-    disp = plotting.plot_stat_map(
-        isc_img, threshold=0.1, cmap="hot", colorbar=True, display_mode="z",
-        cut_coords=6, title="Partly Cloudy: inter-subject correlation (%d subjects)" % n_used)
-    disp.savefig(map_out)
-    disp.close()
 
-    # Clean short labels for the bar chart.
-    def short(lab):
-        return lab.replace("7Networks_", "").replace("_", " ")
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--n-subjects", type=int, default=13)
+    parser.add_argument("--age-group", choices=["both", "child", "adult"], default="both")
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    args = parser.parse_args()
 
-    fig, ax = plt.subplots(figsize=(7, 4.2))
-    top = order[:12][::-1]
-    ax.barh([short(labels[r]) for r in top], isc[top], color="#2563eb")
-    ax.set(xlabel="leave-one-out ISC", title="Most synchronized regions ('Partly Cloudy')")
-    fig.tight_layout()
-    fig.savefig(top_out, dpi=120)
-    print(f"\nSaved {nii_out}, {map_out}, and {top_out}")
+    ts, subjects, ages, groups, sexes = extract(args.n_subjects, args.age_group)
+    save_bundle(args.out, ts, subjects, ages, groups, sexes, schaefer_labels())
+    print(f"Saved {ts.shape[0]} participants x {ts.shape[1]} timepoints x {ts.shape[2]} parcels to {args.out}")
 
 
 if __name__ == "__main__":

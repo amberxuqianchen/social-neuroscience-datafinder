@@ -62,6 +62,11 @@ function normalizeHref(href: string, tutorial: Tutorial) {
     return "/";
   }
 
+  const tutorialMatch = href.match(/^\.\.\/([^/]+)\/?$/);
+  if (tutorialMatch && TUTORIALS.some((item) => item.slug === tutorialMatch[1])) {
+    return `/learn/${tutorialMatch[1]}`;
+  }
+
   if (href === tutorial.notebook || href.endsWith(".ipynb")) {
     return getSourceUrl(tutorial, href);
   }
@@ -70,7 +75,7 @@ function normalizeHref(href: string, tutorial: Tutorial) {
     return getSourceUrl(tutorial, href);
   }
 
-  if (href.startsWith("results/")) {
+  if (href.startsWith("results/") || href.startsWith("data/")) {
     return getSourceUrl(tutorial, href);
   }
 
@@ -83,7 +88,7 @@ function normalizeHref(href: string, tutorial: Tutorial) {
 
 function renderInline(text: string, tutorial: Tutorial): ReactNode[] {
   const nodes: ReactNode[] = [];
-  const tokenPattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g;
+  const tokenPattern = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*\n]+\*|\[[^\]]+\]\([^)]+\))/g;
   let lastIndex = 0;
   let tokenIndex = 0;
 
@@ -106,6 +111,8 @@ function renderInline(text: string, tutorial: Tutorial): ReactNode[] {
       );
     } else if (token.startsWith("**")) {
       nodes.push(<strong key={`strong-${tokenIndex}`}>{token.slice(2, -2)}</strong>);
+    } else if (token.startsWith("*")) {
+      nodes.push(<em key={`em-${tokenIndex}`}>{token.slice(1, -1)}</em>);
     } else {
       const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (linkMatch) {
@@ -120,7 +127,7 @@ function renderInline(text: string, tutorial: Tutorial): ReactNode[] {
             rel={external ? "noreferrer noopener" : undefined}
             className="font-medium text-brand hover:underline"
           >
-            {linkMatch[1]}
+            {renderInline(linkMatch[1], tutorial)}
           </a>,
         );
       }
@@ -284,11 +291,26 @@ function renderMarkdown(markdown: string, tutorial: Tutorial) {
       const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
 
       if (imageMatch) {
+        const [, alt, src] = imageMatch;
+        // README figures live in tutorials/<dir>/results/ (shown on GitHub); the site serves
+        // copies from public/tutorials/<dir>/ under the same file name.
+        const fileName = src.split("/").pop() ?? src;
+        const publicSrc = src.startsWith("http") ? src : `/tutorials/${tutorial.dir}/${fileName}`;
         blocks.push(
-          <div key={key} id="result-files" className="rounded-lg border border-border bg-surface-2 p-4 text-sm text-muted">
-            <span className="font-medium text-fg">Figure file:</span> {imageMatch[1] || imageMatch[2]}
-            <div className="mt-1 font-mono text-xs">{imageMatch[2]}</div>
-          </div>,
+          <figure key={key} className="space-y-2">
+            {/* White backing keeps the figures legible in dark mode. */}
+            <div className="rounded-lg border border-border bg-white p-3">
+              <Image
+                src={publicSrc}
+                alt={alt}
+                width={1440}
+                height={720}
+                className="mx-auto h-auto w-full max-w-[900px]"
+                sizes="(min-width: 1024px) 900px, 100vw"
+              />
+            </div>
+            {alt ? <figcaption className="text-xs text-muted">{alt}</figcaption> : null}
+          </figure>,
         );
         i += 1;
         continue;
@@ -311,14 +333,20 @@ function renderMarkdown(markdown: string, tutorial: Tutorial) {
       const items: string[] = [];
 
       while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
-        items.push(lines[i].trim().replace(/^[-*]\s+/, ""));
+        let item = lines[i].trim().replace(/^[-*]\s+/, "");
         i += 1;
+        // Fold wrapped continuation lines into the current item.
+        while (i < lines.length && !isMarkdownBlockStart(lines[i])) {
+          item += " " + lines[i].trim();
+          i += 1;
+        }
+        items.push(item);
       }
 
       blocks.push(
-        <ul key={key} className="space-y-2 pl-5 text-sm text-muted">
+        <ul key={key} className="ml-5 list-disc space-y-2 text-sm leading-7 text-fg/90 marker:text-muted">
           {items.map((item, itemIndex) => (
-            <li key={itemIndex} className="list-disc">
+            <li key={itemIndex} className="pl-1">
               {renderInline(item, tutorial)}
             </li>
           ))}
@@ -331,14 +359,20 @@ function renderMarkdown(markdown: string, tutorial: Tutorial) {
       const items: string[] = [];
 
       while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
-        items.push(lines[i].trim().replace(/^\d+\.\s+/, ""));
+        let item = lines[i].trim().replace(/^\d+\.\s+/, "");
         i += 1;
+        // Fold wrapped continuation lines into the current item.
+        while (i < lines.length && !isMarkdownBlockStart(lines[i])) {
+          item += " " + lines[i].trim();
+          i += 1;
+        }
+        items.push(item);
       }
 
       blocks.push(
-        <ol key={key} className="space-y-2 pl-5 text-sm text-muted">
+        <ol key={key} className="ml-5 list-decimal space-y-2 text-sm leading-7 text-fg/90 marker:text-muted">
           {items.map((item, itemIndex) => (
-            <li key={itemIndex} className="list-decimal">
+            <li key={itemIndex} className="pl-1">
               {renderInline(item, tutorial)}
             </li>
           ))}

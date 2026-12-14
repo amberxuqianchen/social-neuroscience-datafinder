@@ -1,172 +1,113 @@
 """
-Behavioral computational modeling on REAL data (NARPS loss aversion)
-====================================================================
+Companion script for the NARPS part of the "Value-Based Modeling" tutorial.
 
-Part 1 of the tutorial taught the value-based choice model by *simulating* harm
-aversion (because Crockett's harm-aversion data is request-only). Here we run the
-*same* modeling machinery on REAL, openly downloadable choices: the NARPS
-mixed-gambles task (OpenNeuro ds001734), where people accept/reject 50/50 gambles
-of a possible gain vs. loss.
+  prepare   Rebuild ../data/narps_choices.csv.gz and ../data/narps_participants.csv
+            from a local copy of OpenNeuro ds001734 (only the participants.tsv and
+            the sub-*/func/*_task-MGT_run-*_events.tsv files are needed).
 
-This is a complete behavioral-modeling showcase on real data:
-  1. Fit each participant's loss-aversion model (lambda, mu) by maximum likelihood.
-  2. Show the model actually PREDICTS choices (a choice/calibration curve).
-  3. Quantify fit (accuracy vs. base rate, McFadden pseudo-R^2).
-  4. Compare models: does free loss aversion beat lambda = 1 (no loss aversion)?
-  5. Summarize the loss-aversion parameter across the cohort.
+  fit       Fit the loss-aversion model to every participant in the bundled table
+            and write ../results/narps_fits.csv. The notebook does the same fit
+            step by step; this is the headless version.
 
-Run (after downloading a batch of subjects' tiny events files):
+Usage (from the repository root):
 
-    NARPS_DIR=/path/to/ds001734 python tutorials/harm-aversion-fmri/code/narps_behavioral_modeling.py
+    python tutorials/harm-aversion-fmri/code/narps_behavioral_modeling.py prepare --bids ds001734
+    python tutorials/harm-aversion-fmri/code/narps_behavioral_modeling.py fit
 
-Reuses fit_loss_aversion / subjective_value / load_events / choices_from_events
-from model_based_fmri_narps.py -- the same code that feeds the fMRI analysis.
+Model: P(accept) = logistic(mu * (0.5 * gain - 0.5 * lambda * loss)), fitted by
+maximum likelihood with lambda in [0.1, 8] and mu in [0.001, 10].
+
+Data: Botvinik-Nezer et al. (2019), Scientific Data 6:106,
+doi:10.1038/s41597-019-0113-7; OpenNeuro ds001734, licence CC0.
 """
 
 from __future__ import annotations
 
+import argparse
 import glob
-import os
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
+from scipy.optimize import minimize
 from scipy.special import expit
 
-import model_based_fmri_narps as m
-
-DATA_DIR = os.environ.get("NARPS_DIR", "ds001734")
-RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"
-
-
-def fit_lambda1(gain, loss, accepted):
-    """Restricted model: NO loss aversion (lambda fixed to 1), fit mu only."""
-    from scipy.optimize import minimize_scalar
-
-    def nll(mu):
-        ev = m.subjective_value(gain, loss, 1.0)
-        p = np.clip(expit(mu * ev), 1e-9, 1 - 1e-9)
-        return -np.sum(accepted * np.log(p) + (1 - accepted) * np.log(1 - p))
-
-    res = minimize_scalar(nll, bounds=(1e-3, 5.0), method="bounded")
-    return res.x
+TUTORIAL_DIR = Path(__file__).resolve().parents[1]
+DATA_DIR = TUTORIAL_DIR / "data"
+RESULTS_DIR = TUTORIAL_DIR / "results"
+LAMBDA_BOUNDS, MU_BOUNDS = (0.1, 8.0), (1e-3, 10.0)
 
 
-def loglik(gain, loss, accepted, lam, mu):
-    p = np.clip(expit(mu * m.subjective_value(gain, loss, lam)), 1e-9, 1 - 1e-9)
-    return float(np.sum(accepted * np.log(p) + (1 - accepted) * np.log(1 - p)))
+def prepare(bids_dir: Path) -> None:
+    participants = pd.read_csv(bids_dir / "participants.tsv", sep="\t")
+    frames = []
+    for f in sorted(glob.glob(str(bids_dir / "sub-*" / "func" / "*_task-MGT_run-*_events.tsv"))):
+        path = Path(f)
+        ev = pd.read_csv(path, sep="\t")
+        ev.insert(0, "subject", path.parts[-3])
+        ev.insert(1, "run", int(path.name.split("run-")[1][:2]))
+        ev.insert(2, "trial", np.arange(1, len(ev) + 1))
+        frames.append(ev)
+    if not frames:
+        raise FileNotFoundError(f"No task-MGT events under {bids_dir}")
+    choices = pd.concat(frames, ignore_index=True).rename(
+        columns={"RT": "rt", "participant_response": "response"})
+    choices = choices.merge(participants[["participant_id", "group"]], left_on="subject",
+                            right_on="participant_id").drop(columns="participant_id")
+    cols = ["subject", "group", "run", "trial", "onset", "duration", "gain", "loss", "rt", "response"]
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    choices[cols].to_csv(DATA_DIR / "narps_choices.csv.gz", index=False)
+    participants.rename(columns={"participant_id": "subject"}).to_csv(DATA_DIR / "narps_participants.csv", index=False)
+    print(f"Wrote {len(choices):,} trials from {choices.subject.nunique()} participants to {DATA_DIR}")
 
 
-def analyze():
-    subs = sorted(glob.glob(os.path.join(DATA_DIR, "sub-*")))
+def neg_log_lik(params, gain, loss, accepted):
+    lam, mu = params
+    p = np.clip(expit(mu * (0.5 * gain - 0.5 * lam * loss)), 1e-9, 1 - 1e-9)
+    return -np.sum(accepted * np.log(p) + (1 - accepted) * np.log(1 - p))
+
+
+def fit_loss_aversion(gain, loss, accepted, n_starts=10, seed=0):
+    """Maximum-likelihood (lambda, mu, negative log-likelihood) from several starting points."""
+    rng = np.random.default_rng(seed)
+    best = None
+    for _ in range(n_starts):
+        x0 = [rng.uniform(0.5, 3.0), rng.uniform(0.05, 1.0)]
+        res = minimize(neg_log_lik, x0, args=(gain, loss, accepted), method="L-BFGS-B",
+                       bounds=[LAMBDA_BOUNDS, MU_BOUNDS])
+        if best is None or res.fun < best.fun:
+            best = res
+    return best.x[0], best.x[1], best.fun
+
+
+def fit_all(choices: pd.DataFrame) -> pd.DataFrame:
+    valid = choices[choices["response"] != "NoResp"].copy()
+    valid["accepted"] = valid["response"].str.contains("accept").astype(int)
     rows = []
-    pooled_dv, pooled_choice = [], []
-
-    for sd in subs:
-        sub = os.path.basename(sd)
-        try:
-            ev = m.load_events(sub)
-        except Exception:
-            continue
-        ev_keep, accepted = m.choices_from_events(ev)
-        if len(accepted) < 50:
-            continue
-        gain = ev_keep["gain"].to_numpy(float)
-        loss = ev_keep["loss"].to_numpy(float)
-
-        lam, mu = m.fit_loss_aversion(gain, loss, accepted)            # full model
-        mu1 = fit_lambda1(gain, loss, accepted)                        # lambda = 1 model
-
-        dv = mu * m.subjective_value(gain, loss, lam)                  # decision value (logits)
-        p = np.clip(expit(dv), 1e-9, 1 - 1e-9)
-        acc = float(np.mean((p > 0.5) == accepted))
-        base = float(max(accepted.mean(), 1 - accepted.mean()))        # base-rate accuracy
-
-        # McFadden pseudo-R^2 vs. an intercept-only (base-rate) model
-        p0 = float(accepted.mean())
-        ll_null = (np.sum(accepted) * np.log(p0) + np.sum(1 - accepted) * np.log(1 - p0)
-                   if 0 < p0 < 1 else 0.0)
-        ll_full = loglik(gain, loss, accepted, lam, mu)
-        pseudo_r2 = 1 - ll_full / ll_null if ll_null != 0 else np.nan
-
-        # BIC: full (2 params) vs. lambda=1 (1 param)
-        n = len(accepted)
-        bic_full = -2 * ll_full + 2 * np.log(n)
-        bic_r = -2 * loglik(gain, loss, accepted, 1.0, mu1) + 1 * np.log(n)
-
-        rows.append(dict(sub=sub, lam=lam, mu=mu, acc=acc, base=base,
-                         pseudo_r2=pseudo_r2, dbic=bic_r - bic_full, n=n))
-        pooled_dv += list(dv)
-        pooled_choice += list(accepted)
-
-    return rows, np.array(pooled_dv), np.array(pooled_choice)
+    for subject, d in valid.groupby("subject"):
+        g, l, a = (d[c].to_numpy(float) for c in ["gain", "loss", "accepted"])
+        lam, mu, nll = fit_loss_aversion(g, l, a)
+        rows.append({"subject": subject, "group": d["group"].iloc[0], "n_trials": len(d), "accept_rate": a.mean(),
+                     "lambda": lam, "mu": mu, "neg_log_lik": nll,
+                     "at_bound": bool(np.isclose(lam, LAMBDA_BOUNDS).any() or np.isclose(mu, MU_BOUNDS[1]))})
+    return pd.DataFrame(rows)
 
 
-def main():
-    rows, dv, choice = analyze()
-    if not rows:
-        print(f"No subjects with events under {DATA_DIR!r}. Download events first.")
-        return
-
-    lam = np.array([r["lam"] for r in rows])
-    acc = np.array([r["acc"] for r in rows])
-    base = np.array([r["base"] for r in rows])
-    pr2 = np.array([r["pseudo_r2"] for r in rows])
-    dbic = np.array([r["dbic"] for r in rows])
-
-    print(f"Behavioral modeling on {len(rows)} NARPS participants (real choices)\n")
-    print(f"  loss aversion lambda : median {np.median(lam):.2f}, mean {lam.mean():.2f}, "
-          f"{100*np.mean(lam>1):.0f}% with lambda>1")
-    print(f"  model accuracy       : {acc.mean():.1%}  (base rate {base.mean():.1%})")
-    print(f"  McFadden pseudo-R^2  : {np.nanmean(pr2):.3f} (mean across subjects)")
-    print(f"  free-lambda beats lambda=1 (delta BIC>0) for "
-          f"{100*np.mean(dbic>0):.0f}% of participants")
-
-    # ---- figure: the showcase ----
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    fig, ax = plt.subplots(1, 3, figsize=(14, 4.2))
-
-    # (A) Choice curve: observed P(accept) vs. model's decision value, pooled.
-    order = np.argsort(dv)
-    dv_s, ch_s = dv[order], choice[order]
-    nbins = 12
-    edges = np.quantile(dv_s, np.linspace(0, 1, nbins + 1))
-    centers, obs = [], []
-    for i in range(nbins):
-        sel = (dv_s >= edges[i]) & (dv_s <= edges[i + 1])
-        if sel.sum() > 0:
-            centers.append(dv_s[sel].mean())
-            obs.append(ch_s[sel].mean())
-    xs = np.linspace(dv_s.min(), dv_s.max(), 200)
-    ax[0].plot(xs, expit(xs), color="#2563eb", lw=2, label="model P(accept)")
-    ax[0].scatter(centers, obs, color="#0d9488", zorder=3, label="observed (binned)")
-    ax[0].axhline(0.5, color="k", lw=0.6, ls=":")
-    ax[0].set(xlabel="model decision value  (μ·EV, logits)", ylabel="P(accept gamble)",
-              title="Model predicts real choices")
-    ax[0].legend(loc="lower right", fontsize=9)
-
-    # (B) Loss-aversion distribution.
-    ax[1].hist(lam, bins=np.arange(0.4, 3.0, 0.2), color="#2563eb", alpha=0.85, edgecolor="white")
-    ax[1].axvline(1.0, color="k", ls="--", lw=1, label="λ = 1")
-    ax[1].axvline(np.median(lam), color="#0d9488", lw=2, label=f"median = {np.median(lam):.2f}")
-    ax[1].set(xlabel="loss aversion λ", ylabel="participants",
-              title=f"Loss aversion across {len(rows)} people")
-    ax[1].legend(fontsize=9)
-
-    # (C) Fit quality: model accuracy vs base rate, per subject.
-    ax[2].scatter(base, acc, color="#2563eb", alpha=0.8, zorder=3)
-    lims = [min(base.min(), acc.min()) - 0.02, 1.0]
-    ax[2].plot(lims, lims, "k--", lw=1)
-    ax[2].set(xlabel="base-rate accuracy", ylabel="model accuracy", xlim=lims, ylim=lims,
-              title=f"Model beats base rate\n(mean pseudo-R² = {np.nanmean(pr2):.2f})")
-
-    fig.tight_layout()
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    out = RESULTS_DIR / "narps_behavioral_modeling.png"
-    fig.savefig(out, dpi=120)
-    print(f"\nSaved figure to {out}")
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("prepare")
+    p.add_argument("--bids", type=Path, default=Path("ds001734"))
+    sub.add_parser("fit")
+    args = parser.parse_args()
+    if args.command == "prepare":
+        prepare(args.bids)
+    else:
+        fits = fit_all(pd.read_csv(DATA_DIR / "narps_choices.csv.gz"))
+        RESULTS_DIR.mkdir(exist_ok=True)
+        fits.to_csv(RESULTS_DIR / "narps_fits.csv", index=False)
+        print(fits.groupby("group")[["lambda", "mu"]].median().round(2))
+        print(f"Saved {len(fits)} fits to {RESULTS_DIR / 'narps_fits.csv'}")
 
 
 if __name__ == "__main__":

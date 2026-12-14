@@ -6,7 +6,7 @@ import { TUTORIALS, type Tutorial } from "@/lib/tutorials";
 export const metadata: Metadata = {
   title: "Learn — Hands-on Tutorials",
   description:
-    "Hands-on tutorials that take you from a dataset in the directory to a real analysis — value-based modeling, model-based fMRI, inter-subject correlation, and social reward across adulthood.",
+    "Three runnable notebooks that take you from an open social neuroscience dataset to a checked analysis: trust and aging, inter-subject correlation, and value-based modeling with model-based fMRI.",
 };
 
 
@@ -44,13 +44,13 @@ function TutorialCard({ t, reverse }: { t: Tutorial; reverse: boolean }) {
               href={`/learn/${t.slug}`}
               className="rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-brand-fg hover:opacity-90"
             >
-              Read the tutorial →
+              Open tutorial →
             </Link>
             <Link
               href={`/learn/${t.slug}#notebook`}
               className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium hover:bg-surface-2"
             >
-              Notebook file
+              Open notebook
             </Link>
             <Link
               href={`/learn/${t.slug}#code-files`}
@@ -98,7 +98,7 @@ function TutorialCard({ t, reverse }: { t: Tutorial; reverse: boolean }) {
 
         <div>
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
-            Three steps
+            Notebook flow
           </h3>
           <ol className="mt-3 space-y-3">
             {t.steps.map((s) => (
@@ -143,12 +143,13 @@ export default function LearnPage() {
       <header className="mb-8 max-w-2xl">
         <h1 className="text-3xl font-bold tracking-tight">Learn</h1>
         <p className="mt-2 text-muted">
-          Finding a dataset is the first step — the next is doing something with it. These
-          hands-on tutorials take you from a dataset in the directory to a real analysis you can
-          run yourself. Each pairs a runnable, tested core with code for a real open dataset.
+          Finding a dataset is the first step — the next is doing something with it.
+          Each tutorial is a runnable notebook on real open data, bundled so it works
+          offline: look at the data, fit and check a model, test it properly, and carry
+          the result from behavior to the brain.
         </p>
         <p className="mt-3 text-sm text-muted">
-          New here? Each card is tagged by depth. A gentle path is{" "}
+          New here? Follow the cards in order:{" "}
           <a href="#social-reward-aging" className="text-brand hover:underline">Social Reward &amp; Trust</a>{" "}
           (Beginner) →{" "}
           <a href="#naturalistic-isc" className="text-brand hover:underline">Inter-Subject Correlation</a>{" "}

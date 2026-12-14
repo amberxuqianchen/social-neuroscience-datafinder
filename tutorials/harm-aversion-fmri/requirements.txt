@@ -1,9 +1,9 @@
-# Part 1 (computational modeling) — these are all you need to start
+# Value-Based Modeling: from Harm Aversion to Model-Based fMRI
+# Tested with Python 3.13, numpy 2.5, scipy 1.18, pandas 3.0, matplotlib 3.11,
+# nilearn 0.14 (December 2026).
 numpy>=1.24
 scipy>=1.10
-matplotlib>=3.8        # >=3.8 so the same env also satisfies nilearn
-
-# Part 2 (real choices + model-based fMRI)
 pandas>=2.0
-nilearn>=0.10          # fMRI GLM + plotting (needs matplotlib>=3.8)
-openneuro-py>=2024.1   # download one NARPS subject from OpenNeuro
+matplotlib>=3.7
+nilearn>=0.10.3      # design matrix (Section 9) and the optional GLM (Section 10)
+jupyterlab
