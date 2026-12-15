@@ -36,15 +36,15 @@ export const TUTORIALS: Tutorial[] = [
     slug: "social-reward-aging",
     title: "Social Reward and Trust Across Adulthood",
     blurb:
-      "Real trust-game choices from 110 adults aged 21 to 80: check the events table, measure how much more people invest in a friend than in a stranger or a computer, test whether that changes with age, and turn the same trials into an fMRI design matrix.",
+      "Real trust-game choices from 110 adults aged 21 to 80. Check the events table, measure how much more people invest in a friend than in a stranger or a computer, test whether that changes with age, and turn the same trials into an fMRI design matrix.",
     level: "Beginner",
     time: "60–90 minutes",
-    tags: ["Real data, runs offline", "Trust game", "Aging", "Behavior → brain"],
+    tags: ["Bundled data", "Trust game", "Aging", "Behavior → brain"],
     image: "/tutorials/social-reward-trust-aging.png",
     imageAlt:
       "Left: each participant's probability of choosing the higher investment with a computer, stranger and friend, with group means and 95% confidence intervals. Right: each participant's friend-minus-stranger effect against age, with a flat regression line.",
     caption:
-      "OpenNeuro ds005123, n = 110. People choose the higher investment far more often with friends than with strangers or computers (left), and this friend effect does not change between age 21 and 80 (right; r = −0.03).",
+      "OpenNeuro ds005123, n = 110. Participants chose the higher investment far more often with friends than with strangers or computers (left), and the friend effect showed little association with age in this sample (right, r = −0.03).",
     learn: [
       "How to inspect a BIDS events table and write down an exclusion rule before modeling",
       "Why the probability of choosing the higher investment is a better outcome than dollars invested",
@@ -57,7 +57,7 @@ export const TUTORIALS: Tutorial[] = [
       {
         n: 1,
         title: "Look before you model",
-        body: "Count participants, files, rows and response codes; find the empty file, the missing responses and the two files that hold two runs.",
+        body: "Count participants, files, rows and response codes. Find the empty file, the missing responses and the two files that hold two runs.",
       },
       {
         n: 2,
@@ -67,7 +67,7 @@ export const TUTORIALS: Tutorial[] = [
       {
         n: 3,
         title: "Bridge to fMRI",
-        body: "Build one participant's design matrix and the friend > stranger contrast; optionally fit the GLM on one raw run.",
+        body: "Build one participant's design matrix and the friend > stranger contrast. Optionally fit the GLM on one raw run.",
       },
     ],
     datasets: [
