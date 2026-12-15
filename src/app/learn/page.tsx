@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { TUTORIALS, type Tutorial } from "@/lib/tutorials";
+import ColabLink from "@/components/ColabLink";
+import { colabUrl, TUTORIALS, type Tutorial } from "@/lib/tutorials";
 
 export const metadata: Metadata = {
   title: "Learn — Hands-on Tutorials",
@@ -46,12 +47,7 @@ function TutorialCard({ t, reverse }: { t: Tutorial; reverse: boolean }) {
             >
               Open tutorial →
             </Link>
-            <Link
-              href={`/learn/${t.slug}#notebook`}
-              className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium hover:bg-surface-2"
-            >
-              Open notebook
-            </Link>
+            <ColabLink href={colabUrl(t)} />
             <Link
               href={`/learn/${t.slug}#code-files`}
               className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium hover:bg-surface-2"
@@ -143,10 +139,9 @@ export default function LearnPage() {
       <header className="mb-8 max-w-2xl">
         <h1 className="text-3xl font-bold tracking-tight">Learn</h1>
         <p className="mt-2 text-muted">
-          Finding a dataset is the first step — the next is doing something with it.
-          Each tutorial is a runnable notebook on real open data, bundled so it works
-          offline: look at the data, fit and check a model, test it properly, and carry
-          the result from behavior to the brain.
+          Explore real social neuroscience data in three hands-on tutorials.
+          Run the notebooks in Google Colab or locally with the bundled data.
+          Each tutorial pairs the analysis with short explanations and Python exercises.
         </p>
         <p className="mt-3 text-sm text-muted">
           New here? Follow the cards in order:{" "}

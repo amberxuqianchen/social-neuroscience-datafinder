@@ -1,0 +1,128 @@
+{
+  "social-reward-aging": [
+    {
+      "heading": "1. Look before you model",
+      "id": "valid-choices",
+      "title": "Paired observations",
+      "explanation": "For each participant, subtract their high-investment rate with strangers from their rate with friends. If they have no usable friend trials, you cannot calculate their difference, even if they answered every stranger trial.",
+      "section": 2,
+      "prompt": "Does every participant have at least one valid response for each partner?",
+      "code": "counts = pd.crosstab(\n    trials.subject, trials.partner\n)\nprint(counts.min())",
+      "check": "All three minima should be positive. A zero would flag a missing condition before you calculate paired differences."
+    },
+    {
+      "heading": "3. Results",
+      "id": "repeated-choices",
+      "title": "Repeated choices and GEE",
+      "explanation": "Choices from one person tend to resemble each other. Generalized estimating equations (GEE) group trials by participant and account for that dependence when estimating the average association between partner and choice.",
+      "section": 6,
+      "prompt": "Convert the friend coefficient from log odds to an odds ratio. Which two partners are you comparing?",
+      "code": "term = 'partner[T.friend]'\nprint(np.exp(gee.params[term]))",
+      "check": "About 3.92. At the sample’s mean age and the same offer, the odds of choosing high with a friend are about four times the odds with a stranger. The ratio refers to odds."
+    },
+    {
+      "heading": "4. From behavior to brain",
+      "id": "hemodynamic-response",
+      "title": "From events to BOLD",
+      "explanation": "The blood oxygenation signal peaks several seconds after a brief event. Convolution places a hemodynamic response function (HRF) at each event, accounts for its duration and adds the overlapping responses. The resulting curve is one column of the design matrix.",
+      "section": 7,
+      "prompt": "Plot the first minute of the friend regressor. How does its first peak line up with the first friend trial?",
+      "code": "friend = 'choice_friend'\nprint(events.loc[\n    events.trial_type == friend,\n    'onset'\n].min())\ndesign.loc[:60, friend].plot()",
+      "check": "Look for a smooth rise after the printed onset. The x-axis is in seconds. Nearby events can merge into a single broad peak."
+    }
+  ],
+  "naturalistic-isc": [
+    {
+      "heading": "1. ISC from first principles",
+      "id": "fisher-mean",
+      "title": "Averaging correlations",
+      "explanation": "Correlations crowd together near −1 and +1. Fisher’s transform stretches that scale before averaging. Transforming the mean back gives a correlation you can interpret on the original scale.",
+      "section": 1,
+      "prompt": "Compare the arithmetic mean with the Fisher mean. What happens if you move 0.8 closer to 1?",
+      "code": "r = np.array([0.2, 0.8])\nprint(r.mean(), fisher_mean(r))",
+      "check": "The arithmetic mean is 0.50 and the Fisher mean is about 0.57. The gap widens as the larger correlation approaches 1."
+    },
+    {
+      "heading": "2. Why a t-test on ISC values is wrong",
+      "id": "circular-shifts",
+      "title": "Circular shifts",
+      "explanation": "Slide each viewer’s time series by a different random delay, wrapping the end back to the beginning. This preserves the sequence within each viewer apart from the wrap point, while disrupting alignment to the movie across viewers.",
+      "section": 2,
+      "prompt": "Shift the simulated sensory signals once. Compare their ISC before and after the shift.",
+      "code": "x = sim[:, :, 0]\ny = circular_shift(\n    x, np.random.default_rng(42)\n)\nfor a in [x, y]:\n    print(fisher_mean(\n        leave_one_out_isc(a)\n    ))",
+      "check": "The aligned signals have an ISC near 0.70. The shifted value should be much closer to zero. Repeating this process gives a distribution of chance results."
+    },
+    {
+      "heading": "4. Parcel-wise ISC with a corrected test",
+      "id": "multiple-parcels",
+      "title": "Testing 400 parcels",
+      "explanation": "Even random signals can produce a convincing peak when you search 400 parcels. Each shuffle contributes its largest ISC to a reference distribution. A parcel must clear a threshold set by these chance peaks.",
+      "section": 4,
+      "prompt": "Try a stricter family-wise threshold. How many parcels remain at 1% compared with 5%?",
+      "code": "for alpha in [0.05, 0.01]:\n    print(alpha, (p_fwe < alpha).sum())",
+      "check": "The 5% test selects 159 parcels in the bundled example. The 1% test can only keep the same number or fewer."
+    },
+    {
+      "heading": "6. Do mean responses differ between theory-of-mind and pain scenes?",
+      "id": "scene-responses",
+      "title": "Synchrony and amplitude",
+      "explanation": "ISC asks whether viewers’ signals rise and fall together. The scene comparison asks whether a child’s average signal is higher in one type of scene. Each child supplies one paired difference per network, independent of the other children’s averages.",
+      "section": 6,
+      "prompt": "Count how many children show a higher response to theory-of-mind scenes in each network.",
+      "code": "for name, delta in tom_pref.items():\n    print(name, (delta > 0).sum())",
+      "check": "Each count is out of ten children. A positive difference means a higher mean response during theory-of-mind scenes. It says nothing about how closely that child tracked the other viewers."
+    }
+  ],
+  "harm-aversion-fmri": [
+    {
+      "heading": "Part A: Harm aversion (simulated)",
+      "id": "likelihood",
+      "title": "Maximum likelihood",
+      "explanation": "A model gives each observed choice a probability. Fitting searches for parameters that make the observed choices most probable together. Taking the negative log turns that search into minimizing a sum, with large penalties for confident mistakes.",
+      "section": 2,
+      "prompt": "Which prediction incurs a larger penalty when the person chose the more harmful option?",
+      "code": "for p in [0.1, 0.9]:\n    print(p, -np.log(p))",
+      "check": "Predicting 0.1 costs about 2.30 units and predicting 0.9 costs about 0.11. For the opposite choice, use −log(1 − p)."
+    },
+    {
+      "heading": "What the notebook does",
+      "id": "parameter-recovery",
+      "title": "Parameter recovery",
+      "explanation": "Simulated choices give you a known value of κ. After fitting, compare the estimate with that value. A high correlation can preserve people’s ranking even when every estimate is biased, so it helps to check the size of each error too.",
+      "section": 3,
+      "prompt": "Which trial count gives the smaller median absolute error in κ?",
+      "code": "err = (recovery.est_kappa\n       - recovery.true_kappa).abs()\nprint(err.groupby(\n    recovery.n_trials\n).median())",
+      "check": "In this simulation the error is smaller with 150 trials per condition. More observations help separate a stable preference from random choices."
+    },
+    {
+      "heading": "Part B: Loss aversion in NARPS (real data)",
+      "id": "choice-diagnostic",
+      "title": "When a fit hits a bound",
+      "explanation": "The model assumes larger gains make acceptance more likely. If a person responds in the opposite direction, the optimizer can push sensitivity to its lower limit. Inspect the recorded choices before interpreting a low sensitivity estimate.",
+      "section": 6,
+      "prompt": "For sub-056, compare acceptance at the smallest and largest gains.",
+      "code": "d = valid.loc[\n    valid.subject == 'sub-056'\n]\nprint(d.groupby('gain').accepted\n      .mean().loc[[5, 20]])",
+      "check": "Acceptance falls from 16 of 16 to 1 of 16. The pattern is consistent with reversed response buttons, although the choices alone cannot establish why it happened."
+    },
+    {
+      "heading": "Person or design?",
+      "id": "matched-gambles",
+      "title": "Matching offers",
+      "explanation": "The designs overlap from 10 to 20 shekels, but only one includes odd gains. Comparing identical pairs of gains and losses holds the offered amounts constant. The participants and the surrounding gambles still differ.",
+      "section": 8,
+      "prompt": "How many distinct gain–loss pairs remain in each group after matching?",
+      "code": "pairs = shared.drop_duplicates(\n    ['group', 'gain', 'loss']\n)\nprint(pairs.groupby('group').size())",
+      "check": "Each design contributes 96 pairs, from six common gains and 16 losses. Missing responses can reduce the number observed for any one person."
+    },
+    {
+      "heading": "From λ to the brain",
+      "id": "value-contrast",
+      "title": "A model-based contrast",
+      "explanation": "A contrast is a weighted sum of fitted brain responses. The gain and loss columns already contain the ingredients of subjective value. Weighting their coefficients by 0.5 and −0.5λ tests a direction in that two-dimensional space without adding a redundant column.",
+      "section": 9,
+      "prompt": "Hold the gain weight fixed. How does doubling λ affect the loss weight?",
+      "code": "for scale in [1, 2]:\n    lam = scale * lam_sub001\n    print(0.5, -0.5 * lam)",
+      "check": "The gain weight stays at +0.50. The loss weight changes from about −0.51 to −1.02. The measured brain signal stays the same."
+    }
+  ]
+}

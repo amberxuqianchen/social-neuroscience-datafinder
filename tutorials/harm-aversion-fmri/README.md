@@ -7,7 +7,7 @@ How do you turn choices into a number like "harm aversion", check it, and link i
 | **Level** | Intermediate |
 | **Time** | 2 to 3 hours |
 | **Part A** | Harm aversion (Crockett et al., 2014), **simulated**: the original data are request-only |
-| **Part B** | Loss aversion, **real** NARPS data: 27,648 gambles from 108 people (OpenNeuro ds001734, CC0); bundled, runs offline |
+| **Part B** | Loss aversion in **real** NARPS data from 108 people. The bundled data include 27,454 responses across 27,648 trials (OpenNeuro ds001734, CC0). |
 | **Runnable notebook** | [`harm_aversion_tutorial.ipynb`](harm_aversion_tutorial.ipynb) |
 | **Optional extra** | NARPS fMRIPrep files for one run, for the GLM in Section 10 |
 
@@ -47,7 +47,7 @@ P(choose the more harmful option) = 1 / (1 + exp(−γ · ΔV))
 ### What the notebook does
 
 - Simulates deciders, fits κ and γ by maximum likelihood
-- Likelihood surface: κ is pinned down much more tightly than γ
+- The likelihood surface shows that the data constrain κ more tightly than γ. The approximate 95% joint confidence region uses a rise of 3 units in negative log-likelihood for two fitted parameters.
 - Parameter recovery, 150 trials per condition: near perfect (r = 0.99)
 - Parameter recovery, 30 trials: worse (r = 0.94), with some fits stuck at a bound
 - Paired test finds κ(other) > κ(self): true by construction here; the point is the workflow, not the finding
@@ -68,12 +68,14 @@ P(accept) = 1 / (1 + exp(−μ · V))
 
 ### Fit and check
 
-- 194 trials without a response dropped; model fitted to each of 108 participants
+- Dropping 194 missed responses leaves 27,454 choices. Fit λ and μ for each of the 108 participants.
 - Median λ = 1.18; 74% of participants have λ > 1
-- Model accuracy 90.9%, vs. 65.4% for always predicting each person's majority response
-- Beats that baseline for 107 of 108 people; well calibrated
+- On the trials used for fitting, the model predicts 90.9% of choices correctly on average. Predicting each person's majority response gives 65.4%.
+- The model beats that baseline for 107 of 108 people. The calibration plot also uses the fitting trials.
 - Free λ beats λ = 1 by BIC for 76% of participants
-- 3 fits at a parameter bound: 2 very consistent responders, and 1 person whose choices ignore the amounts (λ meaningless; excluded from comparisons)
+- Three fits reach a parameter bound. Two participants chose very consistently. For sub-056, the fitted sensitivity μ is near zero. Check the original responses before interpreting it.
+
+**What happened with sub-056?** This participant accepted 16 of 16 gambles at the lowest gain and only 1 of 16 at the highest. The [NARPS authors](https://www.nature.com/articles/s41597-019-0113-7) flagged a possible reversal of the accept and reject buttons. Our model requires positive μ, so it cannot capture this pattern. We keep the recorded responses and exclude this fit from the group comparisons of λ.
 
 ![Model calibration and accuracy against the base rate](results/narps_model_check.png)
 
@@ -81,18 +83,22 @@ P(accept) = 1 / (1 + exp(−μ · V))
 
 - Simulate each person from their own fitted parameters, on their own gambles, then refit
 - λ recovered well: Spearman ρ = 0.95, median absolute error 0.02
-- Worst case: the person whose choices ignore the amounts
+- The largest error occurs for sub-056. With fitted μ near zero, the simulation generates near-random choices for almost any λ, despite the strong pattern in the recorded responses.
 
 ### Person or design?
 
-- Equal-indifference group: gains 10 to 40 dollars, losses 5 to 20
-- Equal-range group: gains and losses both 5 to 20
-- Median λ: 1.47 vs. 1.01 (Mann-Whitney p < 10⁻⁷)
-- Is that only because λ came from different gambles (André & de Langhe, 2021)?
-- Refit on gambles both groups saw (gains 10 to 20): 1.48 vs. 1.01, unchanged
-- So the surrounding gambles seem to change responses to the same gamble, as context accounts predict (Walasek & Stewart, 2015)
-- Caveats: different people in each group; no response-bias term in the model
-- Lesson: a fitted parameter belongs to a person *in a task*
+The two groups saw different offers. Could the range of offers alone explain the difference in estimated λ (André & de Langhe, 2021)?
+
+- In the equal-indifference group, gains ran from 10 to 40 Israeli shekels (ILS) in steps of 2. In the equal-range group, gains ran from 5 to 20 ILS in steps of 1.
+- Both groups saw losses from 5 to 20 ILS in steps of 1. Only six gains appeared in both designs (10, 12, 14, 16, 18 and 20 ILS). Crossing these with 16 losses gives **96 shared gain–loss pairs**.
+- We refit λ using the 91 to 96 responses each person gave to those offers. The same 107 participants enter both comparisons.
+
+| Offers used for fitting | Median λ, equal-indifference | Median λ, equal-range | Mann–Whitney p |
+| --- | --- | --- | --- |
+| All offers | 1.47 | 1.01 | 8.8 × 10⁻⁸ |
+| 96 matched offers | 1.48 | 1.02 | 5.3 × 10⁻⁸ |
+
+The difference persists on matched offers, consistent with a context effect (Walasek & Stewart, 2015). The groups contain different people, some responses are missing, and the model omits a response-bias term. We cannot tell how one person's λ would change if they switched designs.
 
 ![Loss aversion by design group, on all gambles and on shared gambles](results/narps_lambda_by_design.png)
 
@@ -101,7 +107,7 @@ P(accept) = 1 / (1 + exp(−μ · V))
 - Standard NARPS model (after Tom et al., 2007): decision regressor plus parametric gain and loss regressors
 - Value is an exact combination of gain and loss → it enters as **contrast weights**, not a new regressor: +0.5 on gain, −0.5·λ on loss
 - Sub-001 (λ = 1.02): +0.50 on gain, −0.51 on loss
-- Gain and loss were drawn independently → their regressors are nearly uncorrelated (r = 0.06)
+- In the first run for sub-001 (453 volumes, one per second), the gain and loss regressors are nearly uncorrelated (r = 0.05).
 
 ![Design matrix and parametric regressors for sub-001, run 1](results/narps_design_matrix.png)
 
@@ -140,7 +146,7 @@ openneuro-py download --dataset ds001734 --target-dir ds001734 \
 | [`harm_aversion_tutorial.ipynb`](harm_aversion_tutorial.ipynb) | The tutorial, with outputs |
 | [`data/`](data/README.md) | Bundled NARPS choices and participants, with provenance |
 | [`code/harm_aversion_model.py`](code/harm_aversion_model.py) | Command-line version of Part A (simulated) |
-| [`code/narps_behavioral_modeling.py`](code/narps_behavioral_modeling.py) | `prepare` rebuilds `data/` from a local ds001734; `fit` fits every participant |
+| [`code/narps_behavioral_modeling.py`](code/narps_behavioral_modeling.py) | `prepare` validates all 432 event files and rebuilds the tables in `results/prepared/`. `fit` reads the bundled choices and saves `results/narps_cli_fits.csv` separately from the notebook's `results/narps_fits.csv`. |
 | [`code/model_based_fmri_narps.py`](code/model_based_fmri_narps.py) | The optional model-based first-level GLM |
 | [`requirements.txt`](requirements.txt) | Python dependencies |
 

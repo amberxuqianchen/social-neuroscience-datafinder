@@ -5,8 +5,11 @@ import { notFound } from "next/navigation";
 import { readFile } from "fs/promises";
 import path from "path";
 import type { ReactNode } from "react";
+import ColabLink from "@/components/ColabLink";
+import TutorialGuide, { type GuideItem } from "@/components/TutorialGuide";
 import { SITE } from "@/lib/constants";
-import { getTutorial, TUTORIALS, type Tutorial } from "@/lib/tutorials";
+import { colabUrl, getTutorial, TUTORIALS, type Tutorial } from "@/lib/tutorials";
+import guides from "@/lib/tutorial-guides.json";
 
 interface PageProps {
   params: { slug: string };
@@ -202,9 +205,10 @@ function renderTable(lines: string[], tutorial: Tutorial, key: string) {
   );
 }
 
-function renderMarkdown(markdown: string, tutorial: Tutorial) {
+function renderMarkdown(markdown: string, tutorial: Tutorial, items: GuideItem[]) {
   const lines = markdown.split(/\r?\n/);
   const blocks: ReactNode[] = [];
+  let nextItem = 0;
   let i = 0;
 
   while (i < lines.length) {
@@ -246,22 +250,25 @@ function renderMarkdown(markdown: string, tutorial: Tutorial) {
     if (headingMatch) {
       const level = headingMatch[1].length;
       const content = renderInline(headingMatch[2], tutorial);
+      const item = items[nextItem];
+      const id = item?.heading === headingMatch[2] ? item.id : undefined;
+      if (id) nextItem += 1;
 
       if (level === 2) {
         blocks.push(
-          <h2 key={key} className="pt-4 text-2xl font-bold tracking-tight">
+          <h2 id={id} key={key} className="scroll-mt-28 pt-4 text-2xl font-bold tracking-tight lg:scroll-mt-20">
             {content}
           </h2>,
         );
       } else if (level === 3) {
         blocks.push(
-          <h3 key={key} className="pt-3 text-xl font-semibold tracking-tight">
+          <h3 id={id} key={key} className="scroll-mt-28 pt-3 text-xl font-semibold tracking-tight lg:scroll-mt-20">
             {content}
           </h3>,
         );
       } else {
         blocks.push(
-          <h4 key={key} className="pt-2 text-lg font-semibold tracking-tight">
+          <h4 id={id} key={key} className="scroll-mt-28 pt-2 text-lg font-semibold tracking-tight lg:scroll-mt-20">
             {content}
           </h4>,
         );
@@ -306,7 +313,7 @@ function renderMarkdown(markdown: string, tutorial: Tutorial) {
                 width={1440}
                 height={720}
                 className="mx-auto h-auto w-full max-w-[900px]"
-                sizes="(min-width: 1024px) 900px, 100vw"
+                sizes="(min-width: 1024px) 720px, 100vw"
               />
             </div>
             {alt ? <figcaption className="text-xs text-muted">{alt}</figcaption> : null}
@@ -396,6 +403,9 @@ function renderMarkdown(markdown: string, tutorial: Tutorial) {
     );
   }
 
+  if (nextItem !== items.length) {
+    throw new Error(`Missing guide heading in ${tutorial.dir}: ${items[nextItem].heading}`);
+  }
   return blocks;
 }
 
@@ -407,6 +417,8 @@ export default async function TutorialPage({ params }: PageProps) {
   }
 
   const markdown = await readTutorialMarkdown(tutorial);
+  const items = (guides as Record<string, GuideItem[]>)[tutorial.slug] ?? [];
+  const colab = colabUrl(tutorial);
 
   return (
     <div className="mx-auto max-w-content px-4 py-10 sm:px-6">
@@ -443,14 +455,7 @@ export default async function TutorialPage({ params }: PageProps) {
             >
               Start reading
             </a>
-            <a
-              href={getSourceUrl(tutorial, tutorial.notebook)}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-surface-2"
-            >
-              Open notebook
-            </a>
+            <ColabLink href={colab} />
             <a
               href="#code-files"
               className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-surface-2"
@@ -476,7 +481,14 @@ export default async function TutorialPage({ params }: PageProps) {
         <div id="notebook" className="scroll-mt-20 rounded-xl border border-border bg-surface p-5">
           <h2 className="text-lg font-semibold tracking-tight">Notebook</h2>
           <p className="mt-2 text-sm text-muted">
-            The runnable notebook is included in the repository and can be viewed on GitHub.
+            {tutorial.slug === "social-reward-aging" ? (
+              <>
+                Open in Colab and choose <strong>Runtime → Run all</strong>. The notebook includes
+                the data and shows a reference map unless you supply the optional 138 MB scan.
+              </>
+            ) : (
+              "In Google Colab, run the setup cell first to load the data and install the analysis packages. For local use, clone the repository and follow the quick start below."
+            )}
           </p>
           <a
             href={getSourceUrl(tutorial, tutorial.notebook)}
@@ -530,9 +542,12 @@ export default async function TutorialPage({ params }: PageProps) {
         </div>
       </section>
 
-      <article id="tutorial" className="mt-8 scroll-mt-20 rounded-xl border border-border bg-surface p-5 sm:p-7">
-        <div className="space-y-5">{renderMarkdown(markdown, tutorial)}</div>
-      </article>
+      <div id="tutorial" className={`mt-8 grid scroll-mt-20 gap-5 ${items.length ? "lg:grid-cols-[minmax(0,1fr)_350px]" : ""}`}>
+        {items.length > 0 && <TutorialGuide items={items} colab={colab} />}
+        <article id="tutorial-text" className="min-w-0 space-y-5 rounded-xl border border-border bg-surface p-5 [overflow-wrap:anywhere] sm:p-7 lg:col-start-1 lg:row-start-1">
+          {renderMarkdown(markdown, tutorial, items)}
+        </article>
+      </div>
     </div>
   );
 }

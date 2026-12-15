@@ -47,6 +47,30 @@ npm run start   # serve the production build
 npm run lint    # ESLint
 ```
 
+## Learn tutorials
+
+At `/learn`, **Open in Colab** opens the notebook on GitHub’s `main` branch.
+For Social Reward and Trust, choose **Runtime → Run all**. The notebook includes its own data and installs the analysis packages in Colab.
+The other two notebooks fetch companion files during Colab setup and use local files outside Colab.
+For local work, use Python 3.13 and the quick start in each tutorial folder.
+
+To check all three notebooks and the Python exercises shown alongside them, run these commands from the repository root.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r tutorials/social-reward-aging/requirements.txt \
+  -r tutorials/naturalistic-isc/requirements.txt -r tutorials/harm-aversion-fmri/requirements.txt
+python tutorials/check_tutorials.py
+```
+
+The checker runs in temporary directories with the bundled data. The ISC map needs a small Schaefer atlas download on first use.
+The optional imaging fits and full adult cohort require separate downloads and are outside this check.
+GitHub Actions runs the same checks on tutorial changes.
+
+The sidebar content lives in [tutorial-guides.json](src/lib/tutorial-guides.json).
+Each entry pairs a README heading with a notebook section number. The site follows the heading as you scroll, and the checker runs the snippet at the end of that notebook section.
+
 ## 📁 Project structure
 
 ```

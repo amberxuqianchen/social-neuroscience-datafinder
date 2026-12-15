@@ -1,6 +1,6 @@
 # Inter-Subject Correlation on a Naturalistic Movie
 
-When people watch the same movie, which brain regions rise and fall together, and what are they tracking? Tutorial 2 of 3.
+Where do viewers’ brain responses synchronize during a movie? Do two networks respond differently to scenes about mental states and physical pain? Tutorial 2 of 3.
 
 | At a glance | |
 | --- | --- |
@@ -8,7 +8,7 @@ When people watch the same movie, which brain regions rise and fall together, an
 | **Time** | About 90 minutes |
 | **Data** | *Partly Cloudy* (OpenNeuro ds000228, PDDL); parcel time series for 13 participants bundled, runs offline |
 | **Runnable notebook** | [`isc_tutorial.ipynb`](isc_tutorial.ipynb) |
-| **Downloads** | A 70 KB atlas for the brain map (Section 5), fetched by nilearn |
+| **Optional downloads** | A 70 KB atlas for the brain map (Section 5) and adult scans for Exercises 3 and 4 |
 
 ## What you will learn
 
@@ -16,7 +16,7 @@ When people watch the same movie, which brain regions rise and fall together, an
 2. See why a t-test on ISC values is too liberal; use a circular-shift null instead
 3. Correct for 400 parcels with a max-statistic permutation test
 4. Map parcel-wise ISC onto the brain
-5. Link the shared signal to movie content: theory-of-mind vs. pain scenes
+5. Distinguish synchrony across viewers from differences in mean response between scenes
 
 ## Quick start
 
@@ -46,7 +46,7 @@ jupyter lab tutorials/naturalistic-isc/isc_tutorial.ipynb
 - 13 participants from `nilearn.datasets.fetch_development_fmri(n_subjects=13)`: **10 children aged 3 to 4, 3 adults**
 - Main analysis: the 10 children only (3 adults are too few; mixing ages blurs development)
 - Signal reduced to 400 cortical parcels (Schaefer et al., 2018)
-- First five TRs (black screen) dropped
+- The first five TRs (black screen) are dropped. `DROP_TRS` controls the time series, plots and event windows together.
 - One adult has a parcel with no signal → the code returns NaN, not a misleading number
 
 ## 4. Parcel-wise ISC with a corrected test
@@ -66,14 +66,18 @@ jupyter lab tutorials/naturalistic-isc/isc_tutorial.ipynb
 
 ![Parcel-wise ISC in 10 children, FWE-corrected](results/partly_cloudy_isc_map.png)
 
-## 6. What is being shared?
+## 6. Do mean responses differ between theory-of-mind and pain scenes?
 
-- ISC shows *where* responses are shared, not *what* drives them
+ISC measures whether responses rise and fall together across viewers. Here we compare each child’s **mean BOLD response** during two kinds of scene. A network can be highly synchronized and still show the same mean response to both kinds of scene.
+
 - Richardson et al. (2018) marked movie moments that drive two adult networks
 - **Theory-of-mind (ToM) scenes:** characters' mental states matter
 - **Pain scenes:** characters feel physical pain
 - Events defined in separate adult samples → an independent test for these children
 - Networks approximated with atlas parcels (coarse stand-ins)
+
+**Why use a paired t-test here?** Each child contributes one difference between their own average responses during the two kinds of scene. Longer scenes contribute more timepoints. Each difference uses only that child’s data, so we treat children as independent for this film. The interaction tests whether the size or direction of that difference varies between the two networks.
+
 - ToM network: higher in ToM scenes than pain scenes (t(9) = 3.00, p = 0.015)
 - Pain network: leans the other way (t(9) = −1.99, p = 0.078)
 - Network-by-event interaction: clear (t(9) = 4.82, p = 0.001)
@@ -81,24 +85,22 @@ jupyter lab tutorials/naturalistic-isc/isc_tutorial.ipynb
 
 ![Network signals with theory-of-mind and pain scenes marked](results/partly_cloudy_tom_vs_pain.png)
 
-## Going further: fetch more participants
+## Going further: compare children with adults
 
-- `code/isc_partly_cloudy.py` re-extracts parcel time series with nilearn, for any number of participants or one age group
-- Downloads one preprocessed run per participant from OSF (needs internet)
+For Exercises 3 and 4, run this command from the repository root in a terminal. It downloads one preprocessed run per adult from OSF and writes `results/prepared/partly_cloudy_adults.npz` inside the tutorial folder. The script keeps the bundled inputs in `data/` intact.
 
 ```bash
-python tutorials/naturalistic-isc/code/isc_partly_cloudy.py --n-subjects 33 --age-group adult \
-  --out tutorials/naturalistic-isc/data/partly_cloudy_adults.npz
+python tutorials/naturalistic-isc/code/isc_partly_cloudy.py --n-subjects 33 --age-group adult
 ```
 
-- Load the new file in place of the bundled one to compare adults with children (Exercise 3)
+Keep the child data loaded and run the optional comparison cell at the end of the notebook. Averaging 32 other adults can cancel more noise than averaging nine other children. To compare groups fairly, `matched_isc` draws 10 adults at a time without replacement, using a fixed seed. It repeats the comparison 100 times on the same set of usable parcels. The draws share participants, so their spread describes sensitivity to which adults were chosen. Motion and recording quality can also vary with age.
 
 ## Exercises
 
 1. Make the simulated noise more autocorrelated. Does the t-test get worse? Does the circular-shift test stay near 5%?
-2. Keep the first five TRs. Why does so little change?
-3. Fetch the 33 adults and repeat Section 4. Which networks synchronize more in adults?
-4. Correlate each child with the adult mean. Which regions respond in an adult-like way?
+2. Set `DROP_TRS = 0` in Section 3 and rerun through Section 6. Which parcels and event contrasts change? Restore 5 and rerun before comparing ages.
+3. Run the optional adult comparison. Which networks have higher average ISC in equally sized adult groups? How stable are the differences across draws?
+4. Inspect `child_to_adult`. Which parcels show the closest alignment between each child and the mean across all 33 adults?
 5. Limit the ToM stand-in to lateral temporal parcels (`Default_Temp`). Does the ToM preference grow?
 
 ## Files

@@ -8,8 +8,18 @@ released under **CC0**. If you use them, cite the data paper:
 > processing across the adult lifespan: An interim multi-echo fMRI and diffusion dataset.
 > *Data in Brief*, 56, 110810. https://doi.org/10.1016/j.dib.2024.110810
 
-Rebuild them from a local copy of the dataset with
-`python tutorials/social-reward-aging/code/social_reward_trust.py prepare --bids ds005123`.
+To rebuild the tables, use `participants.tsv` and all 111 trust-task events files
+from ds005123 v1.1.3. The optional GLM download contains only one run. From the
+repository root, run
+
+```bash
+python tutorials/social-reward-aging/code/social_reward_trust.py prepare --bids ds005123
+```
+
+The script checks the release counts and writes to `tutorials/social-reward-aging/results/prepared/`.
+Use `--out-dir PATH` to choose another destination outside the protected `data/` directory.
+The notebook keeps using the bundled tables. Rebuilding the BOLD information JSON also
+requires the example run's echo-1 magnitude image and its JSON sidecar.
 
 | File | Contents |
 | --- | --- |

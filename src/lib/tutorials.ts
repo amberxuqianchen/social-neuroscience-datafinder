@@ -1,3 +1,5 @@
+import { SITE } from "./constants";
+
 export interface TutorialStep {
   n: number;
   title: string;
@@ -86,10 +88,10 @@ export const TUTORIALS: Tutorial[] = [
     slug: "naturalistic-isc",
     title: "Inter-Subject Correlation on a Naturalistic Movie",
     blurb:
-      "Build ISC from scratch, see why a t-test on ISC values is too liberal, then map corrected ISC in 3- and 4-year-olds watching Pixar's Partly Cloudy and ask what the shared signal tracks: theory-of-mind scenes or pain scenes.",
+      "Build inter-subject correlation (ISC) from scratch and test it in 3- and 4-year-olds watching Pixar’s Partly Cloudy. Map where the children’s responses synchronize, then compare mean network activity during theory-of-mind and pain scenes.",
     level: "Beginner → Intermediate",
     time: "About 90 minutes",
-    tags: ["Real data, runs offline", "Naturalistic fMRI", "ISC", "Permutation tests"],
+    tags: ["Bundled time series", "Naturalistic fMRI", "ISC", "Permutation tests"],
     image: "/tutorials/partly-cloudy-isc-map.png",
     imageAlt:
       "Axial brain slices showing parcel-wise inter-subject correlation in 10 children watching Partly Cloudy, with significant parcels concentrated in visual, parietal and lateral temporal cortex.",
@@ -101,7 +103,7 @@ export const TUTORIALS: Tutorial[] = [
       "Why a t-test on ISC values is too liberal, and how a circular-shift null fixes it",
       "How a max-statistic permutation test corrects for testing 400 parcels",
       "How parcel-wise ISC is painted back onto a brain atlas",
-      "How annotated movie events reveal what a synchronized network is tracking",
+      "How to compare mean brain responses across scene types within each child",
     ],
     steps: [
       {
@@ -116,8 +118,8 @@ export const TUTORIALS: Tutorial[] = [
       },
       {
         n: 3,
-        title: "What is shared?",
-        body: "Compare network signals during theory-of-mind and pain scenes defined in independent adult samples.",
+        title: "Compare scene types",
+        body: "Use scenes identified in independent adult samples to test how each child’s mean network responses differ.",
       },
     ],
     datasets: [
@@ -139,7 +141,7 @@ export const TUTORIALS: Tutorial[] = [
     slug: "harm-aversion-fmri",
     title: "Value-Based Modeling: from Harm Aversion to Model-Based fMRI",
     blurb:
-      "Learn the modeling loop on a simulated harm-aversion task, then fit loss aversion to 27,648 real gamble choices from 108 NARPS participants, check the fits, ask whether λ measures the person or the design, and turn λ into fMRI contrast weights.",
+      "Fit a model of harm aversion to simulated choices, then estimate loss aversion from 27,454 responses across 27,648 NARPS trials. Check the fits, compare the two task designs and use each participant’s estimate of λ to weight an fMRI contrast.",
     level: "Intermediate",
     time: "2–3 hours",
     tags: ["Simulation + real data", "Computational modeling", "Parameter recovery", "Model-based fMRI"],
@@ -147,7 +149,7 @@ export const TUTORIALS: Tutorial[] = [
     imageAlt:
       "Loss aversion estimates for NARPS participants in the equal-indifference and equal-range groups, fitted on all gambles and on the gambles both groups saw; the equal-indifference group is higher in both.",
     caption:
-      "NARPS (OpenNeuro ds001734), 107 participants with identifiable fits. Median loss aversion is 1.47 vs. 1.01 in the two design groups, and the difference holds on the gambles both groups saw.",
+      "NARPS (OpenNeuro ds001734), 107 of 108 participants. Median λ in the equal-indifference and equal-range groups was 1.47 vs. 1.01 across all offers and 1.48 vs. 1.02 on the 96 gain–loss pairs both groups saw.",
     learn: [
       "How a value-based choice model turns subjective value into a choice probability",
       "How to fit parameters by maximum likelihood and read a likelihood surface",
@@ -192,4 +194,9 @@ export const TUTORIALS: Tutorial[] = [
 
 export function getTutorial(slug: string) {
   return TUTORIALS.find((tutorial) => tutorial.slug === slug);
+}
+
+export function colabUrl(tutorial: Tutorial) {
+  const repo = new URL(SITE.repo).pathname;
+  return `https://colab.research.google.com/github${repo}/blob/main/tutorials/${tutorial.dir}/${tutorial.notebook}`;
 }

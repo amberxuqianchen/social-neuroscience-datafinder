@@ -18,7 +18,7 @@ value = 0.5*gain - 0.5*lambda*loss.
 
 Usage (from the repository root, with derivatives under ds001734/derivatives/fmriprep):
 
-    python tutorials/harm-aversion-fmri/code/model_based_fmri_narps.py --bids ds001734 --subject sub-001 --run 1 --lam 1.6
+    python tutorials/harm-aversion-fmri/code/model_based_fmri_narps.py --bids ds001734 --subject sub-001 --run 1 --lam 1.02
 
 Data: Botvinik-Nezer et al. (2019), Scientific Data 6:106, doi:10.1038/s41597-019-0113-7.
 """

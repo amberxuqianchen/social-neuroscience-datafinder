@@ -1,0 +1,9 @@
+# Shared by local Jupyter and Colab. Tested on Python 3.13.
+numpy>=1.26,<3
+scipy>=1.11,<2
+pandas>=2.2,<4
+matplotlib>=3.8,<4
+nilearn>=0.13.1,<0.15
+# Older statsmodels / Patsy versions can fail on pandas 3 at import or in GEE.
+statsmodels>=0.14.6,<0.16
+patsy>=1.0.1,<2

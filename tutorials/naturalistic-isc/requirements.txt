@@ -1,9 +1,2 @@
-# Inter-Subject Correlation on a Naturalistic Movie
-# Tested with Python 3.13, numpy 2.5, scipy 1.18, pandas 3.0, matplotlib 3.11,
-# nilearn 0.14 (December 2026).
-numpy>=1.24
-scipy>=1.10
-pandas>=2.0
-matplotlib>=3.7
-nilearn>=0.10.3      # brain map (Section 5) and code/isc_partly_cloudy.py
-jupyterlab
+-r ../requirements-analysis.txt
+jupyterlab>=4,<5

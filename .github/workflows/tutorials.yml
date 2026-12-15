@@ -1,0 +1,39 @@
+name: Check tutorials
+
+on:
+  pull_request:
+    paths:
+      - 'tutorials/**'
+      - 'src/lib/tutorial-guides.json'
+      - '.github/workflows/tutorials.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tutorials/**'
+      - 'src/lib/tutorial-guides.json'
+      - '.github/workflows/tutorials.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notebooks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: 'tutorials/**/requirements*.txt'
+      - name: Install tutorial dependencies
+        run: |
+          python -m pip install -r tutorials/social-reward-aging/requirements.txt \
+            -r tutorials/naturalistic-isc/requirements.txt -r tutorials/harm-aversion-fmri/requirements.txt
+          python -m pip check
+      - name: Execute notebooks and sidebar exercises
+        run: python tutorials/check_tutorials.py

@@ -1,10 +1,8 @@
-# Social Reward and Trust Across Adulthood
-# Tested with Python 3.13, numpy 2.5, scipy 1.18, pandas 3.0, matplotlib 3.11,
-# statsmodels 0.15, nilearn 0.14 (December 2026).
-numpy>=1.24
-scipy>=1.10
-pandas>=2.0
-matplotlib>=3.7
-statsmodels>=0.14
-nilearn>=0.10.3      # design matrix (Section 7) and the optional GLM (Section 8)
-jupyterlab           # or any Jupyter front end
+numpy>=1.26,<3
+scipy>=1.11,<2
+pandas>=2.2,<4
+matplotlib>=3.8,<4
+nilearn>=0.13.1,<0.15
+statsmodels>=0.14.6,<0.16
+patsy>=1.0.1,<2
+jupyterlab>=4,<5

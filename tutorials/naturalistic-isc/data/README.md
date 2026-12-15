@@ -20,5 +20,10 @@ Arrays in the `.npz` file: `timeseries` (participants × 168 timepoints × 400 p
 Processing: each run was reduced to the mean signal in each parcel of the Schaefer 400-parcel atlas
 (1 mm), with linear detrending, the dataset's reduced confound set regressed out, and z-scoring
 over time (`NiftiLabelsMasker(detrend=True, standardize="zscore_sample")`). One adult
-(sub-pixar124) has no signal in one temporal-pole parcel. Rebuild or extend the file with
-`code/isc_partly_cloudy.py`.
+(sub-pixar124) has no signal in one temporal-pole parcel. The optional group comparison
+keeps only parcels with usable signal in every participant.
+
+Run [the extraction script](../code/isc_partly_cloudy.py) to prepare a separate copy
+under `results/prepared/`. The default run recreates the 13-person bundle. Passing
+`--n-subjects 33 --age-group adult` creates `partly_cloudy_adults.npz` for the
+optional exercises. Neither command changes the bundled files in this directory.

@@ -21,7 +21,9 @@ Do people trust a friend more than a stranger or a computer, and does that chang
 
 ## Quick start
 
-From the repository root:
+[Open in Colab](https://colab.research.google.com/github/amberxuqianchen/social-neuroscience-datafinder/blob/main/tutorials/social-reward-aging/social_reward_tutorial.ipynb) and choose **Runtime → Run all**. The notebook installs the analysis packages in Colab and includes the data. Section 8 displays a reference map unless you supply the optional scan.
+
+To run locally from the repository root, use
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -29,8 +31,7 @@ pip install -r tutorials/social-reward-aging/requirements.txt
 jupyter lab tutorials/social-reward-aging/social_reward_tutorial.ipynb
 ```
 
-- Run the cells top to bottom
-- Everything except Section 8 uses the bundled files in [`data/`](data/README.md)
+Choose **Run All Cells** in JupyterLab. The notebook can also run on its own in a Python environment with these packages.
 
 ## The task
 
@@ -90,13 +91,13 @@ jupyter lab tutorials/social-reward-aging/social_reward_tutorial.ipynb
 ## 5. Optional: one first-level GLM
 
 - Data: one raw run (first echo of a multi-echo scan; no motion or distortion correction; native space)
-- *All choices > baseline*: strong responses survive FDR correction (peak z = 9.6) → timing and model are right
-- *Friend > stranger*: no voxel survives correction (peak z = 4.6) → expected with 14 trials per partner in one person
+- *All choices > baseline*: strong responses survive FDR correction (peak |z| = 9.6) → timing and model are right
+- *Friend > stranger*: no voxel survives correction (peak |z| = 4.6) → expected with 14 trials per partner in one person
 - Published analyses pool many participants in a second-level model
 
 ![All choices > baseline and friend > stranger for sub-10369](results/sub-10369_glm_maps.png)
 
-To run it, download the run and its sidecar into `ds005123/` at the repository root:
+To fit the model yourself, download the run into `ds005123/` at the repository root or in the notebook's working directory. The command also includes the sidecar and events for the command-line script.
 
 ```bash
 pip install openneuro-py
@@ -123,7 +124,8 @@ openneuro-py download --dataset ds005123 --target-dir ds005123 \
 | --- | --- |
 | [`social_reward_tutorial.ipynb`](social_reward_tutorial.ipynb) | The tutorial, with outputs |
 | [`data/`](data/README.md) | Bundled tables derived from ds005123, with provenance |
-| [`code/social_reward_trust.py`](code/social_reward_trust.py) | `prepare` rebuilds `data/` from a local ds005123; `glm` fits the first-level model |
+| [`code/social_reward_trust.py`](code/social_reward_trust.py) | `prepare` rebuilds tables in `results/prepared/` using all trust-task events from ds005123 v1.1.3. `glm` fits the first-level model. |
+| [`code/bundle_notebook.py`](code/bundle_notebook.py) | Maintainers can run this script after changing the tables, reference map or requirements to refresh the notebook's setup cell. |
 | [`requirements.txt`](requirements.txt) | Python dependencies |
 
 ## How to cite

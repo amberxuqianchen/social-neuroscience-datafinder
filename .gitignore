@@ -41,6 +41,8 @@ next-env.d.ts
 /ds005123/
 /ds001734/
 /nilearn_cache/
+/tutorials/*/results/prepared/
+/tutorials/harm-aversion-fmri/results/narps_cli_fits.csv
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
