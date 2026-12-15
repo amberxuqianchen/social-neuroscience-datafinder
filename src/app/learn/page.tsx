@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import resources from "@/data/resources.json";
 import ColabLink from "@/components/ColabLink";
 import { colabUrl, TUTORIALS, type Tutorial } from "@/lib/tutorials";
 
@@ -10,6 +11,9 @@ export const metadata: Metadata = {
     "Three runnable notebooks that take you from an open social neuroscience dataset to a checked analysis: trust and aging, inter-subject correlation, and value-based modeling with model-based fMRI.",
 };
 
+const featuredResource = resources.categories
+  .flatMap((category) => category.links)
+  .find((link) => "featuredOnLearn" in link && link.featuredOnLearn);
 
 function TutorialCard({ t, reverse }: { t: Tutorial; reverse: boolean }) {
   return (
@@ -136,22 +140,41 @@ function TutorialCard({ t, reverse }: { t: Tutorial; reverse: boolean }) {
 export default function LearnPage() {
   return (
     <div className="mx-auto max-w-content px-4 py-10 sm:px-6">
-      <header className="mb-8 max-w-2xl">
-        <h1 className="text-3xl font-bold tracking-tight">Learn</h1>
-        <p className="mt-2 text-muted">
-          Explore real social neuroscience data in three hands-on tutorials.
-          Run the notebooks in Google Colab or locally with the bundled data.
-          Each tutorial pairs the analysis with short explanations and Python exercises.
-        </p>
-        <p className="mt-3 text-sm text-muted">
-          New here? Follow the cards in order:{" "}
-          <a href="#social-reward-aging" className="text-brand hover:underline">Social Reward &amp; Trust</a>{" "}
-          (Beginner) →{" "}
-          <a href="#naturalistic-isc" className="text-brand hover:underline">Inter-Subject Correlation</a>{" "}
-          (Beginner → Intermediate) →{" "}
-          <a href="#harm-aversion-fmri" className="text-brand hover:underline">Value-Based Modeling</a>{" "}
-          (Intermediate).
-        </p>
+      <header className="mb-8 grid items-start gap-5 lg:grid-cols-[3fr_2fr] lg:gap-10">
+        <div className="max-w-2xl">
+          <h1 className="text-3xl font-bold tracking-tight">Learn</h1>
+          <p className="mt-2 text-muted">
+            Explore real social neuroscience data in three hands-on tutorials.
+            Run the notebooks in Google Colab or locally with the bundled data.
+            Each tutorial pairs the analysis with short explanations and Python exercises.
+          </p>
+          <p className="mt-3 text-sm text-muted">
+            New here? Follow the cards in order:{" "}
+            <a href="#social-reward-aging" className="text-brand hover:underline">Social Reward &amp; Trust</a>{" "}
+            (Beginner) →{" "}
+            <a href="#naturalistic-isc" className="text-brand hover:underline">Inter-Subject Correlation</a>{" "}
+            (Beginner → Intermediate) →{" "}
+            <a href="#harm-aversion-fmri" className="text-brand hover:underline">Value-Based Modeling</a>{" "}
+            (Intermediate).
+          </p>
+        </div>
+        {featuredResource && (
+          <a
+            href={featuredResource.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group rounded-xl border border-border bg-surface p-5 hover:border-brand/50"
+          >
+            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted">
+              External learning resource
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M7 17 17 7M7 7h10v10" />
+              </svg>
+            </div>
+            <h2 className="mt-2 font-semibold text-brand group-hover:underline">{featuredResource.name}</h2>
+            <p className="mt-1 text-sm leading-6">{featuredResource.blurb}</p>
+          </a>
+        )}
       </header>
 
       {/* Tutorial index */}
