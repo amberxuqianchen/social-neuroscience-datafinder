@@ -10,8 +10,7 @@
         {
           "name": "Elements of fMRI Analysis — Interactive Tutorials",
           "url": "https://torwager.github.io/elements-of-fmri-tutorials/",
-          "blurb": "Tor D. Wager and Martin A. Lindquist teach fMRI in 42 free chapters, with Python and MATLAB exercises, discussion questions and quizzes.",
-          "featuredOnLearn": true
+          "blurb": "Tor D. Wager and Martin A. Lindquist teach fMRI in 42 free chapters, with Python and MATLAB exercises, discussion questions and quizzes."
         },
         { "name": "Neuromatch Academy — Computational Neuroscience", "url": "https://compneuro.neuromatch.io/", "blurb": "Open curriculum covering modelling, statistics, and neural data analysis." },
         { "name": "Naturalistic Data Analysis", "url": "https://naturalistic-data.org/", "blurb": "A community resource for analyzing movie- and narrative-based neuroimaging data." }
@@ -19,12 +18,13 @@
     },
     {
       "id": "preprocessing",
-      "title": "Preprocessing Pipelines",
-      "description": "Standardized, validated pipelines for turning raw acquisitions into analysis-ready data.",
+      "title": "Preprocessing & Analysis Tools",
+      "description": "Software for checking data quality, preprocessing scans and analyzing neural recordings.",
       "links": [
         { "name": "fMRIPrep", "url": "https://fmriprep.org/", "blurb": "Robust, BIDS-native preprocessing pipeline for task and resting-state fMRI." },
         { "name": "MRIQC", "url": "https://mriqc.readthedocs.io/", "blurb": "Automated quality-control metrics and reports for structural and functional MRI." },
         { "name": "MNE-Python", "url": "https://mne.tools/", "blurb": "Preprocessing and analysis of MEG, EEG, and iEEG data." },
+        { "name": "Pynapple", "url": "https://pynapple.org/", "blurb": "Python library for aligning neural activity with behavioral events, analyzing spike trains and computing tuning curves." },
         { "name": "EEGLAB", "url": "https://eeglab.org/", "blurb": "MATLAB toolbox for EEG/MEG processing, central to the NEMAR ecosystem." },
         { "name": "QSIPrep", "url": "https://qsiprep.readthedocs.io/", "blurb": "Configurable preprocessing for diffusion MRI." }
       ]
@@ -72,6 +72,14 @@
         { "name": "BrainIAK", "url": "https://brainiak.org/", "blurb": "Advanced fMRI methods including ISC, shared response models, and decoding." },
         { "name": "Hyperscanning resources (fNIRS Society)", "url": "https://fnirs.org/", "blurb": "Methods and community for measuring two or more interacting brains." },
         { "name": "Neurosynth", "url": "https://neurosynth.org/", "blurb": "Large-scale automated meta-analysis of the fMRI literature, including social terms." }
+      ]
+    },
+    {
+      "id": "discussion-forums",
+      "title": "Discussion Forums",
+      "description": "Ask fellow researchers and software developers about neuroscience methods, data and tools.",
+      "links": [
+        { "name": "Neurostars", "url": "https://neurostars.org/", "blurb": "Search past answers or post a question about organizing data with BIDS, troubleshooting fMRIPrep or choosing an analysis method." }
       ]
     }
   ]

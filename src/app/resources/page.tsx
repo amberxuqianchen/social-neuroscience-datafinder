@@ -4,7 +4,7 @@ import resources from "@/data/resources.json";
 export const metadata: Metadata = {
   title: "Resources",
   description:
-    "Tutorials, preprocessing pipelines, BIDS guides, repositories, and data-sharing best practices for social neuroscience.",
+    "Tutorials, analysis tools, BIDS guides, repositories, data-sharing guidance and discussion forums for social neuroscience.",
 };
 
 interface ResourceLink {
@@ -27,8 +27,8 @@ export default function ResourcesPage() {
       <header className="mb-8 max-w-2xl">
         <h1 className="text-3xl font-bold tracking-tight">Resources</h1>
         <p className="mt-2 text-muted">
-          Curated tools and references for working with social-neuroscience data — from raw
-          acquisition through analysis, standardization, and responsible sharing.
+          Find tutorials and tools for analyzing and sharing social neuroscience data,
+          or ask the community for help in a discussion forum.
         </p>
       </header>
 
