@@ -1,0 +1,23 @@
+{
+  "id": "emoeeg-mc",
+  "name": "EmoEEG-MC — Emotion During Video Viewing and Mental Imagery",
+  "shortName": "EmoEEG-MC",
+  "description": "Sixty participants watched videos and used mental imagery to evoke seven emotional states, including tenderness, joy and fear. The dataset pairs 64-channel EEG and peripheral physiological recordings with subjective ratings to study how emotional responses vary across contexts. OpenNeuro publicly lists the files under CC0. Before downloading, users must affirm institutional permission to receive de-identified data for secondary analysis and confirm that neither they nor their collaborators will attempt reidentification. If identities become known, users must avoid recontact and immediately notify OpenNeuro staff. No download was tested during catalog review.",
+  "modality": ["EEG", "Behavioral", "Psychophysiology"],
+  "topics": ["Emotion"],
+  "paradigm": ["Task-based"],
+  "sampleSize": 60,
+  "species": "Human",
+  "longitudinal": false,
+  "openAccess": true,
+  "accessType": "open",
+  "socialNetworkData": false,
+  "url": "https://openneuro.org/datasets/ds005540/versions/1.0.7",
+  "downloadUrl": "https://doi.org/10.18112/openneuro.ds005540.v1.0.7",
+  "repository": "OpenNeuro",
+  "citation": "Xu X, Shen X, Chen X, Zhang Q, Wang S, Li Y, Li Z, Zhang D, Zhang M, Liu Q (2025). A Multi-Context Emotional EEG Dataset for Cross-Context Emotion Decoding. Scientific Data, 12, 1142. OpenNeuro v1.0.7 (10.18112/openneuro.ds005540.v1.0.7) and ScienceDB (10.57760/sciencedb.14025).",
+  "doi": "10.1038/s41597-025-05349-2",
+  "year": 2025,
+  "tags": ["OpenNeuro ds005540", "CC0", "ScienceDB", "mental imagery", "video viewing", "emotion decoding"],
+  "featured": false
+}

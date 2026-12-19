@@ -1,0 +1,23 @@
+{
+  "id": "visual-touch-eeg",
+  "name": "Visual Touch Perception — EEG and Questionnaires",
+  "shortName": "Visual Touch EEG",
+  "description": "Eighty participants viewed videos of direct and object-mediated hand contact from self and other perspectives while researchers recorded 64-channel EEG. Raw and preprocessed EEG accompany questionnaires on empathy, perspective-taking, vicarious touch and mirror-touch synaesthesia. The public CC0 listing shows 175 files (107.81 GB). Before downloading, users must affirm institutional permission to receive de-identified data for secondary analysis and confirm that neither they nor their collaborators will attempt reidentification. If identities become known, users must refrain from recontact and immediately notify OpenNeuro staff. No download was tested during catalog review.",
+  "modality": ["EEG", "Behavioral"],
+  "topics": ["Social Perception", "Empathy"],
+  "paradigm": ["Task-based"],
+  "sampleSize": 80,
+  "species": "Human",
+  "longitudinal": false,
+  "openAccess": true,
+  "accessType": "open",
+  "socialNetworkData": false,
+  "url": "https://openneuro.org/datasets/ds005662/versions/1.0.3",
+  "downloadUrl": "https://doi.org/10.18112/openneuro.ds005662.v1.0.3",
+  "repository": "OpenNeuro",
+  "citation": "Smit S, Ramírez-Haro A, Varlet M, Moerel D, Quek GL, Grootswagers T (2026). A comprehensive EEG dataset for investigating visual touch perception. Scientific Data, 13, 381. Dataset: Smit et al. (2025). A high-quality EEG dataset for studying visual touch perception. OpenNeuro, v1.0.3. doi:10.18112/openneuro.ds005662.v1.0.3.",
+  "doi": "10.1038/s41597-026-06714-5",
+  "year": 2026,
+  "tags": ["OpenNeuro ds005662", "CC0", "observed touch", "perspective-taking", "mirror-touch synaesthesia"],
+  "featured": false
+}

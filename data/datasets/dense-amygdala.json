@@ -1,0 +1,23 @@
+{
+  "id": "dense-amygdala",
+  "name": "Dense Amygdala — Movie-Watching fMRI",
+  "shortName": "Dense Amygdala",
+  "description": "Three participants watched four feature films during repeated 3 T fMRI scans covering the amygdala and parts of the temporal and prefrontal cortex. Facial features in the films, individual emotion ratings and a face–object localizer support studies of social perception and emotion. OpenNeuro lists this release under CC0 and asks downloaders to affirm institutional permission and agree not to attempt reidentification.",
+  "modality": ["fMRI", "Psychophysiology", "Behavioral"],
+  "topics": ["Social Perception", "Emotion"],
+  "paradigm": ["Naturalistic", "Task-based"],
+  "sampleSize": 3,
+  "species": "Human",
+  "longitudinal": false,
+  "openAccess": true,
+  "accessType": "open",
+  "socialNetworkData": false,
+  "url": "https://openneuro.org/datasets/ds006947/versions/1.0.1",
+  "downloadUrl": "https://openneuro.org/datasets/ds006947/versions/1.0.1",
+  "repository": "OpenNeuro",
+  "citation": "Tyszka JM, Diamandis Z, Keleş Ü, Xu Y, Kim NY, Zhu W, Wu Q, Kahn DA, Adolphs R (2026). “Dense Amygdala”: Extensive Complex-valued Functional MRI of the Ventral and Medial Temporal Lobe during Passive Movie Watching in Three Individuals. Scientific Data, 13, 738.",
+  "doi": "10.1038/s41597-026-07065-x",
+  "year": 2026,
+  "tags": ["OpenNeuro ds006947", "CC0", "amygdala", "movie watching", "pupillometry", "emotion ratings"],
+  "featured": false
+}

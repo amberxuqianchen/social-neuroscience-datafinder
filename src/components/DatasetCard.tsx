@@ -3,7 +3,7 @@ import type { Dataset } from "@/lib/types";
 import Badge from "./Badge";
 
 function formatSampleSize(n: number) {
-  if (!n) return "—";
+  if (!n) return "Varies";
   return n.toLocaleString();
 }
 

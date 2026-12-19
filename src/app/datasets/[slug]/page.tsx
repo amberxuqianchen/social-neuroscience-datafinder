@@ -118,7 +118,7 @@ export default function DatasetPage({ params }: PageProps) {
       <div className="mt-8 rounded-xl border border-border bg-surface p-5">
         <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Details</h2>
         <dl>
-          <Row label="Sample size">{dataset.sampleSize ? dataset.sampleSize.toLocaleString() : "Repository / varies"}</Row>
+          <Row label="Sample size">{dataset.sampleSize ? dataset.sampleSize.toLocaleString() : "Varies"}</Row>
           <Row label="Species">{dataset.species}</Row>
           <Row label="Longitudinal">{dataset.longitudinal ? "Yes" : "No"}</Row>
           <Row label="Social-network data">{dataset.socialNetworkData ? "Yes" : "No"}</Row>

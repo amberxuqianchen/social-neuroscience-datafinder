@@ -1,0 +1,23 @@
+{
+  "id": "voice-user-interaction",
+  "name": "Voice-User Interaction — EEG and Emotional Responses",
+  "shortName": "Voice-User Interaction",
+  "description": "Researchers recorded EEG, cardiac activity, skin conductance and facial video from 38 participants as they interacted with a voice interface. The recordings support studies of how emotion is expressed during human–computer communication. The Figshare collection pairs raw biosignals and facial videos with preprocessed biosignals and facial images. Both deposits list CC0.",
+  "modality": ["EEG", "Psychophysiology"],
+  "topics": ["Emotion", "Communication"],
+  "paradigm": ["Task-based"],
+  "sampleSize": 38,
+  "species": "Human",
+  "longitudinal": false,
+  "openAccess": true,
+  "accessType": "open",
+  "socialNetworkData": false,
+  "url": "https://doi.org/10.6084/m9.figshare.c.7207839",
+  "downloadUrl": "https://doi.org/10.6084/m9.figshare.c.7207839",
+  "repository": "Figshare",
+  "citation": "Choi GY, Shin JG, Lee J, Lee JS, Heo IS, Yoon HY, Lim W, Jeong JW, Kim S, Hwang HJ (2024). EEG Dataset for the Recognition of Different Emotions Induced in Voice-User Interaction. Scientific Data, 11, 1084. Figshare collection, doi:10.6084/m9.figshare.c.7207839.",
+  "doi": "10.1038/s41597-024-03887-9",
+  "year": 2024,
+  "tags": ["CC0", "voice interface", "emotion recognition", "facial video", "ECG", "photoplethysmography", "skin conductance"],
+  "featured": false
+}

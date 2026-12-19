@@ -89,8 +89,9 @@ export const TOPICS: Topic[] = [
 /** Sample-size buckets used by the directory's range filter. */
 export const SAMPLE_SIZE_BUCKETS = [
   { id: "any", label: "Any size", min: 0, max: Infinity },
-  { id: "lt50", label: "< 50", min: 0, max: 49 },
+  { id: "lt50", label: "< 50", min: 1, max: 49 },
   { id: "50-200", label: "50 – 200", min: 50, max: 200 },
   { id: "200-1000", label: "200 – 1,000", min: 200, max: 1000 },
   { id: "gt1000", label: "> 1,000", min: 1001, max: Infinity },
+  { id: "varies", label: "Varies", min: 0, max: 0 },
 ] as const;

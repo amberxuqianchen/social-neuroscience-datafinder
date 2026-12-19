@@ -1,0 +1,23 @@
+{
+  "id": "facial-emotion-judgment",
+  "name": "Facial Emotion Perception and Judgment",
+  "shortName": "Facial Emotion Judgment",
+  "description": "Participants judged facial emotions using the same task across recording methods. The study reports 97 unique neurotypical EEG participants across eight experiments, 19 neurotypical fMRI participants, 24 neurotypical eye-tracking participants and 16 neurosurgical patients in 22 single-neuron recording sessions. Behavioral and eye-tracking data cover 18 autistic participants and 15 matched controls, and behavioral data include three patients with focal bilateral amygdala lesions. Counts are reported by cohort because the number of unique participants across groups is unconfirmed.",
+  "modality": ["EEG", "fMRI", "Electrophysiology", "Eye Tracking", "Behavioral"],
+  "topics": ["Emotion", "Social Perception", "Clinical Psychology"],
+  "paradigm": ["Task-based"],
+  "sampleSize": 0,
+  "species": "Human",
+  "longitudinal": false,
+  "openAccess": true,
+  "accessType": "open",
+  "socialNetworkData": false,
+  "url": "https://osf.io/26rhz/",
+  "downloadUrl": "https://doi.org/10.17605/OSF.IO/26RHZ",
+  "repository": "OSF",
+  "citation": "Sun S, Cao R, Rutishauser U, Yu R, Wang S (2023). A uniform human multimodal dataset for emotion perception and judgment. Scientific Data, 10, 773. Data and code, OSF, doi:10.17605/OSF.IO/26RHZ.",
+  "doi": "10.1038/s41597-023-02693-z",
+  "year": 2023,
+  "tags": ["CC0 1.0 Universal", "facial expressions", "single-neuron recordings", "autism", "amygdala lesions"],
+  "featured": false
+}
