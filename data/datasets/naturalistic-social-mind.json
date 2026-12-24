@@ -1,8 +1,8 @@
 {
   "id": "naturalistic-social-mind",
-  "name": "Naturalistic Social Mind Database (NSM)",
+  "name": "Naturalistic Social Mind Neuroimaging Database (NSM)",
   "shortName": "NSM",
-  "description": "NSM pairs fMRI from 40 adults watching eight videos with more than 120,000 human annotations aligned to the 2-second fMRI repetition time. Trained raters coded ten attributes across four layers — person (actions, states, traits), interpersonal (relationships, dialogue), context (situations, locations, objects) and narrative (events, boundaries). Researchers can compare these consensus annotations with AI ratings and brain responses to the same scenes. OpenNeuro includes raw and preprocessed MRI data, a six-minute resting-state scan, stimulus metadata and analysis code. The edited videos are available from the corresponding author on request.",
+  "description": "NSM pairs fMRI data from 40 adults who watched eight videos with more than 120,000 human annotations aligned to the 2-second fMRI repetition time. Seven videos show social interactions. Banana Kong gameplay serves as a control with minimal social content. Trained raters coded ten attributes across four layers — person (actions, states, traits), interpersonal (relationships, dialogue), context (situations, locations, objects) and narrative (events, boundaries). Researchers can compare consensus annotations with AI ratings and brain responses to the same scenes. OpenNeuro includes raw and preprocessed MRI data, a six-minute resting-state scan, T1-weighted images, stimulus metadata and analysis code.",
   "modality": [
     "fMRI",
     "Structural MRI"
@@ -11,7 +11,8 @@
     "Social Cognition",
     "Social Interaction",
     "Social Perception",
-    "Emotion"
+    "Emotion",
+    "Communication"
   ],
   "paradigm": [
     "Naturalistic",
@@ -24,7 +25,7 @@
   "accessType": "open",
   "socialNetworkData": false,
   "url": "https://openneuro.org/datasets/ds008557",
-  "downloadUrl": "https://openneuro.org/datasets/ds008557",
+  "downloadUrl": "https://openneuro.org/datasets/ds008557/versions/1.0.1",
   "repository": "OpenNeuro",
   "citation": "Zhang Y, Wen Y, Tao W, Fu M, Zhang M, Wang Z, Zang Y, Wang Y. (2026). Naturalistic Social Mind Neuroimaging Database (NSM). OpenNeuro, version 1.0.1.",
   "doi": "10.18112/openneuro.ds008557.v1.0.1",
@@ -47,7 +48,7 @@
     "event segmentation",
     "multimodal AI",
     "OpenNeuro ds008557",
-    "earlier release ds007544"
+    "earlier deposit ds007544"
   ],
   "featured": false
 }
